@@ -90,7 +90,7 @@ function quiet:OnAddonLoaded(name)
 end
 
 local function Selected()
-    return ns.GetSettings(key).forever and forever or dark
+    return ns.GetSettings(key).trueDark and dark or forever
 end
 
 local function Configured(profile, name, fontSize, anchor)

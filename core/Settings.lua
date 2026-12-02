@@ -8,7 +8,7 @@ ns.defaults = {
     questLootSparkles = { enabled = false },
     cursorWashedOut = { enabled = false },
     totalRP3Skin = { enabled = false },
-    restedXPSkin = { enabled = false, forever = true, fontSize = 12, bottom = false },
+    restedXPSkin = { enabled = false, trueDark = false, fontSize = 12, bottom = false },
     restedXPQuiet = { enabled = false },
     auctionatorSkin = { enabled = false },
     foreverDungeonJournalSkin = { enabled = false },
@@ -63,6 +63,11 @@ function ns.ResetPreferences(db)
 end
 
 function ns.NormalizeSettings(account, character)
+    local skin = account.restedXPSkin
+    if type(skin) == "table" and skin.forever ~= nil then
+        if type(skin.trueDark) ~= "boolean" then skin.trueDark = skin.forever == false end
+        skin.forever = nil
+    end
     FillDefaults(account, ns.defaults)
     FillDefaults(character, characterDefaults)
     if not ValidGuideFontSize(account.restedXPSkin.fontSize) then

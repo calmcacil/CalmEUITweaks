@@ -238,9 +238,8 @@ those properties. Do not combine competing skins for the same TRP3 surface.
 
 ## RestedXP V2 skins
 
-In Skins > RestedXP, enable **Skin RestedXP**. The skin defaults off, with
-**Forever palette** selected. Turn off the palette switch for neutral True
-Dark charcoal. **Guide font size** defaults to 12 on RestedXP's 9-18 scale.
+In Skins > RestedXP, enable **Skin RestedXP**. The skin defaults off. When enabled, it uses
+the Forever palette unless you turn on **True Dark** for neutral charcoal panels. **Guide font size** defaults to 12 on RestedXP's 9-18 scale.
 Use **Current step below guide** to move the current step from above the guide
 to below it. The header uses compact single-line labels to fit its fixed height,
 and the version text is capped at size 10.

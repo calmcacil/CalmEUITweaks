@@ -209,8 +209,8 @@ local function BuildPage(page, parent, y)
         Section("RESTEDXP")
         local rxpSkin = Toggle("restedXPSkin", "enabled", "Skin RestedXP",
             "Offer to set up the RestedXP V2 skin for the current profile. Off by default.")
-        local rxpPalette = Toggle("restedXPSkin", "forever", "Forever palette",
-            "On: warm panels and bronze borders. Off: True Dark with neutral charcoal panels.")
+        local rxpPalette = Toggle("restedXPSkin", "trueDark", "True Dark",
+            "Use neutral charcoal panels. Off uses the Forever palette with warm panels and bronze borders.")
         rxpPalette.disabled = function() return not ns.GetSettings("restedXPSkin").enabled end
         rxpPalette.disabledTooltip = "Enable Skin RestedXP to choose a palette."
         Row(rxpSkin, rxpPalette)

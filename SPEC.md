@@ -188,9 +188,9 @@ preserved, and the target's completed load can activate its skin later.
   No reload or polling. Disabling stops future writes; it does not restore
   announcements. Addon coordination settings are untouched.
 
-- The account-wide skin defaults off, with Forever selected, guide font size
+- The account-wide skin defaults off, with True Dark off (Forever palette), guide font size
   12 and the current step above the guide. An explicit True Dark selection is
-  preserved. Font size accepts whole numbers from 9 to 18. RestedXP is optional.
+  preserved when upgrading from the old Forever palette switch. Font size accepts whole numbers from 9 to 18. RestedXP is optional.
 - With opt-in, register distinct themes through the RestedXP 4.11.40 theme
   registries. Refresh a configured selection if RestedXP cached its fallback
   at startup. No confirmation or profile write is needed for that refresh.
