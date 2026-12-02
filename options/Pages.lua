@@ -3,7 +3,7 @@ local statusLabels = setmetatable({}, { __mode = "k" })
 local refreshing = false
 local failures = setmetatable({}, { __mode = "k" })
 local ownedError
-local dependencies = { simpleItemLevel = "EllesmereUIBags", totalRP3Skin = "totalRP3" }
+local dependencies = { totalRP3Skin = "totalRP3" }
 
 local function SkinNotices(skins)
     local notices = {}
@@ -196,25 +196,6 @@ local function BuildPage(page, parent, y)
             return "Quest loot sparkles: " .. ns.GetStatus("questLootSparkles")
                 .. "\nCursor washed-out fix: " .. ns.GetStatus("cursorWashedOut")
         end, 80)
-        Spacer()
-        Section("BAG UPGRADE ARROWS")
-        local function Scope(key, text, tooltip)
-            local cfg = Toggle("simpleItemLevel", key, text, tooltip)
-            cfg.disabled = function()
-                return not DependencyLoaded("simpleItemLevel") or not ns.GetSettings("simpleItemLevel").enabled
-            end
-            cfg.disabledTooltip = "Requires loaded EllesmereUIBags and enabled bag upgrade arrows."
-            return cfg
-        end
-        Row(DependencyToggle("simpleItemLevel", "Bag upgrade arrows",
-            "Requires EUI Bags. Adds an up arrow when an item beats the equipped item level; red means the required level is not met. EUI keeps displaying item levels."),
-            Scope("inventory", "Inventory bags",
-                "Show upgrade arrows in normal inventory bags when bag upgrade arrows are enabled."))
-        Row(Scope("reagent", "Reagent bags",
-            "Show upgrade arrows in reagent bags when bag upgrade arrows are enabled."),
-            Scope("bank", "Bank",
-                "Show upgrade arrows in bank bags when bag upgrade arrows are enabled."))
-        Text(nil, function() return "Bag upgrade arrows: " .. ns.GetStatus("simpleItemLevel") end)
     elseif page == "Skins" then
         Section("TOTAL RP 3")
         local trpSkin = DependencyToggle("totalRP3Skin", "Total RP 3 EUI Skin",

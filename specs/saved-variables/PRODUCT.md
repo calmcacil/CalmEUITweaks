@@ -19,9 +19,8 @@ explicitly changes them.
    the same v1 baseline without an upgrade notice.
 
 3. On conversion, every known preference returns to its default, including macro
-   names. Every boolean preference is false: macros, bag arrows and all three
-   bag scopes, quest sparkles, cursor fix, chat automation and four
-   spacers. A feature only activates after explicit user action.
+   names. Every boolean preference is false: macros, quest sparkles, cursor fix,
+   chat automation and four spacers. A feature only activates after explicit user action.
 
 4. Conversion preserves actual game macros, account and character macro
    ownership, saved chat default, chat receipts, spacer geometry, unknown root

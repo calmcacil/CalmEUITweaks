@@ -6,7 +6,7 @@
 ## Version: 1.2.0
 # x-release-please-end
 ## RequiredDeps: EllesmereUI
-## OptionalDeps: EllesmereUIBags, totalRP3, RXPGuides, EUISkin_RXP, EUIAddonSkins
+## OptionalDeps: totalRP3, RXPGuides, EUISkin_RXP, EUIAddonSkins
 ## SavedVariables: CalmUITweaksDB
 ## SavedVariablesPerCharacter: CalmUITweaksCharDB
 
@@ -22,7 +22,6 @@ macros\druid.lua
 macros\general.lua
 functions\Chat.lua
 functions\Spacers.lua
-functions\BagItemLevel.lua
 functions\QuestLootSparkles.lua
 functions\CursorWashedOut.lua
 skins\TotalRP3Frames.lua

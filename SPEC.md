@@ -21,8 +21,7 @@ and page restoration refresh cached labels in place. Native widget refreshes run
 only when this plugin's module is active, without rebuilding pages or refreshing
 another module. Module lookup and native refresh errors use the shared options
 boundary. General contains quest sparkle and cursor fix controls in one full
-row, then a BAG UPGRADE ARROWS section,
-with cached live status throughout. Macro controls appear only on Macro.
+row, with cached live status. Macro controls appear only on Macro.
 Module and page errors are isolated and clear when the failing operation
 recovers. Repeated reports are deduplicated until recovery; a later recurrence
 reports again.
@@ -89,8 +88,8 @@ recognized retired account roots (`gatheringSparkles`, `whatsTraining`, `anchorG
 
 The bridge then restores full historical quest graphics and `HardwareCursor`
 ledgers before staging a known preference-leaf reset, including macro names.
-Feature switches are false: all macro providers, bag arrows and inventory/reagent/bank
-scopes, quest sparkles, cursor fix, chat automation and four spacers.
+Feature switches are false: all macro providers, quest sparkles, cursor fix,
+chat automation and four spacers.
 Valid live tables retain unknown nested/provider keys. Account/character macro
 ownership, real macros, chat default/receipts, geometry and unknown root keys
 survive; explicitly retired roots and invalid ledger entries are exceptions.
@@ -312,7 +311,7 @@ preserved, and the target's completed load can activate its skin later.
 - API failures can leave partial tab changes. Failed attempts retain the prior
   apply record so manual retry remains possible.
 
-### Macros and bag upgrade arrows
+### Macros
 
 - Macro providers follow [the provider contract](specs/macro-providers/PRODUCT.md)
   and [the registration/addition guide](specs/macro-providers/TECH.md). New
@@ -343,43 +342,6 @@ preserved, and the target's completed load can activate its skin later.
   popup edits the account name preference through shared validation, preserving
   existing macros and ownership. Rename is unavailable before login and during
   combat. Current names and statuses refresh in place.
-- General's BAG UPGRADE ARROWS section shows live status. Scope toggles are
-  disabled while bag upgrade arrows are off, preserving their saved choices.
-- Bag feature/scope controls on General require loaded EllesmereUIBags.
-  Native disabled states grey out unavailable controls with dependency tooltips,
-  without altering preferences. Dependency checks use `C_AddOns.IsAddOnLoaded`,
-  prefer its completed-load flag when present, and disable controls if the API is
-  absent. Relevant addon loads refresh cached controls through the existing
-  lifecycle, even when the patch preference is off. Unrelated loads do not
-  refresh options.
-- EUI keeps ownership of native bag item-level text and colors; this feature only
-  adds an upgrade arrow at the top right. It does not require SimpleItemLevel.
-  The existing `simpleItemLevel` preference key and inventory/reagent/bank scope
-  switches remain intact.
-- Comparisons use equipped item levels only, not stats or class usability.
-  Rings/trinkets use the lower slot, one-handed weapons use main hand,
-  two-handed weapons must beat both slots, and offhand items are excluded while
-  a two-handed weapon is equipped. Empty slots count as zero; unknown equipped
-  data does not. Above-player-level upgrades have red arrows.
-- Grey/white candidates only receive arrows for empty matching slots, even if
-  their item level exceeds equipped gear. Either paired ring/trinket slot may
-  be empty; two-handed candidates require both weapon slots empty. The offhand
-  exclusion still applies. Green-or-better comparisons are unchanged; no
-  item-level labels or quality filtering are added.
-- Bag opening, content events, equipment/level changes while visible and scope
-  changes trigger coalesced updates. Level changes invalidate upgrade colors
-  outside combat; hidden and disabled scopes have no level-up subscription.
-  Unchanged results and pending item callbacks are reused.
-  Equipped item levels are cached per open/equipment refresh. Item-data events
-  are subscribed only for pending equipped lookups; unrelated and duplicate
-  completions do not schedule work. Failed loads wait for a later normal refresh.
-  Pending-request bookkeeping expires when completion listeners stop, so reopening
-  retries requests whose results could have been missed while all scopes were hidden.
-  Hidden/disabled scopes do not scan or compare. Combat changes defer and
-  stale callbacks cannot repaint recycled buttons. Disable hides owned arrows
-  without changing native text or saved preferences.
-- Bag upgrade arrows and all three scope switches default off. Protected changes
-  wait through combat.
 
 Font assets and SharedMedia registration are outside this plugin. Packages
 must not contain font files; use a separate personal SharedMedia addon.
@@ -389,7 +351,7 @@ must not contain font files; use a separate personal SharedMedia addon.
 | Directory | Responsibility |
 | --- | --- |
 | `core/` | Settings, lifecycle, commands and module registry. |
-| `functions/` | Macro maintenance, bags, chat, spacers and console-variable features. |
+| `functions/` | Macro maintenance, chat, spacers and console-variable features. |
 | `macros/` | Class-specific macro providers. |
 | `options/` | Native EUI plugin registration, pages and chat dialogs. |
 | `tests/` | Standalone Lua regression tests with mocked WoW/EUI APIs. |
@@ -398,10 +360,8 @@ Spacer integration calls undocumented EUI registration/session/anchor APIs:
 `RegisterUnlockElements`, `UnregisterUnlockElement`, `RegisterUnlockModeListener`,
 `UnregisterUnlockModeListener`, `IsUnlockModeActive`, `IsUnlockAnchored` and
 `ReapplyOwnAnchor`. It does not inspect EUI's private registry or anchor records.
-Bag arrows use the private button `_textOverlay` parent when present, with an
-owned overlay two frame levels above it; options request native row dividers via
-`parent._showRowDivider`. These accepted integrations are outside the supported
-plugin contract; retain them and revalidate their behavior when updating EUI.
+Options request native row dividers via `parent._showRowDivider`. Revalidate
+these integrations when updating EUI.
 
 ## Verification
 
@@ -426,8 +386,8 @@ results and any failures. Record and inspect affected UI paths; mocks do not pro
 native rendering, CVar restoration or macro execution.
 
 - [ ] Fresh/empty account: confirm `calm_forever = true`, `schemaVersion = 1`, no
-  conversion notice and every switch off: four macro providers, bag arrows and
-  inventory/reagent/bank scopes, quest sparkles, cursor, chat auto-apply and
+  conversion notice and every switch off: four macro providers, quest sparkles,
+  cursor, chat auto-apply and
   four spacers. No macro, chat or native CVar changes occur on an empty baseline.
 - [ ] Convert unmarked legacy schema 0..4/CVar 0..1 fixtures, including enabled
   features and renamed macros. Verify old cleanup precedes the v1 commit, every
@@ -453,7 +413,7 @@ native rendering, CVar restoration or macro execution.
   disabled-state tooltips at different UI scales. Switch cached pages and EUI
   profiles; preferences remain independent. Change status while another EUI
   module is selected: it stays untouched and returning refreshes cached controls.
-  General contains sparkle/cursor/bags; macro controls have one home.
+  General contains sparkle and cursor controls; macro controls have one home.
 - [ ] Cursor fix: note `HardwareCursor`, enable and confirm `0`, inspect colors,
   lag/flicker, reload/alt, disable and reset restoration. A preexisting manual `0`
   is not acquired; later external writes survive restoration. Check combat
@@ -472,18 +432,6 @@ native rendering, CVar restoration or macro execution.
 - [ ] Rename: cancel, accept a valid name, reject blank/control/`|` names and names
   over 16 bytes (including multibyte input). Check before-login/combat restrictions,
   status, cached pages and reload. Earlier macros are not renamed or deleted.
-- [ ] Bags: explicitly enable arrows and each scope. Native item-level text and
-  quality colors remain unchanged for every quality; arrows sit above native
-  overlays, without obscuring text or stale recycled-button arrows. Check empty
-  slots, grey/white rules, paired rings/trinkets, one-/two-hand/offhand comparisons,
-  pending item data, reload and combat. Level up with a red above-level upgrade
-  visible: red clears when usable. Disable hides only owned arrows.
-- [ ] Close bags during a pending equipped-item request and reopen after a failed
-  completion; comparisons recover. Compare bag-open/idle CPU with feature off,
-  including equipment/non-equipment loot. Scope controls refresh in place and
-  retain choices while disabled. With EllesmereUIBags absent/disabled, controls
-  grey out with dependency tooltips; late load refreshes without rebuilding,
-  including when the feature is saved off.
 - [ ] Spacers: enable all four, test centered-bar chains, width/height/position,
   scale changes, Save and Discard separately, reload, removal and re-enable.
   Geometry persists; native link removal does not reset unrelated layouts. Queue

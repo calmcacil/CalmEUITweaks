@@ -74,7 +74,7 @@ local function sandbox(options)
     options = options or {}
     local s = { ns = {}, frames = {}, labels = {}, rows = {}, sections = {}, timers = {},
         messages = {}, errors = {}, combat = false, loggedIn = false, reloads = 0 }
-    s.loadedAddons = copy(options.loadedAddons or { EllesmereUIBags = true })
+    s.loadedAddons = copy(options.loadedAddons or {})
     local env = setmetatable({}, { __index = _G })
     s.env = env
     s.ns.Chat = { GetSummary = function() return "Default saved: Not saved\nApplied to this character: Never\nNot applied" end }
@@ -328,7 +328,6 @@ end)
 
 test("default filling preserves false and unknown values while removing retired roots", function()
     local db = { version = 1, mageMacro = { enabled = false, name = 42, extra = "keep" },
-        simpleItemLevel = { enabled = false, inventory = false, reagent = false, bank = "bad" },
         unrelated = { keep = 17 }, whatsTraining = { enabled = true }, anchorGap = { enabled = true } }
     local ownership = { name = "Owned", body = "/use water", marker = true }
     local charDB = { version = 1, mageMacro = ownership, another = false,
@@ -341,10 +340,6 @@ test("default filling preserves false and unknown values while removing retired 
     equal(db.mageMacro.enabled, false)
     equal(db.mageMacro.name, "FoodWater")
     equal(db.mageMacro.extra, "keep")
-    equal(db.simpleItemLevel.enabled, false)
-    equal(db.simpleItemLevel.inventory, false)
-    equal(db.simpleItemLevel.reagent, false)
-    equal(db.simpleItemLevel.bank, false)
     equal(db.unrelated.keep, 17, "unrecognized account keys are preserved")
     equal(db.whatsTraining, nil, "retired account roots are removed")
     equal(db.anchorGap, nil, "retired anchor settings are removed")
@@ -363,7 +358,7 @@ test("malformed roots are preserved while recognized nested settings are repaire
         equal(s.env.CalmUITweaksCharDB, value)
         truth(s.ns.settingsError, "Malformed roots require an explicit recovery decision")
     end
-    local s = core({ db = { mageMacro = false, simpleItemLevel = "bad" },
+    local s = core({ db = { mageMacro = false },
         charDB = { mageMacro = "bad" } }):initialize()
     same(s.ns.db, initializedDefaults(s))
     same(s.ns.charDB.mageMacro, {})
@@ -409,10 +404,9 @@ test("every plugin toggle is opt in on fresh install and reset", function()
         end
     end
     s.ns.db.chat.providerData = { keep = true }
-    s.ns.db.simpleItemLevel.providerData = { keep = true }
     truth(s.ns.ResetSettings())
     checkDefaults(s.ns.defaults, s.ns.db)
-    truth(s.ns.db.chat.providerData.keep and s.ns.db.simpleItemLevel.providerData.keep)
+    truth(s.ns.db.chat.providerData.keep)
     equal(s.ns.db.calm_forever, true)
     equal(s.ns.db.schemaVersion, 1)
 end)
@@ -450,21 +444,21 @@ end)
 test("login applies registered modules in registration order", function()
     local s = core()
     local calls = {}
-    for _, key in ipairs({ "mageMacro", "simpleItemLevel" }) do
+    for _, key in ipairs({ "mageMacro", "cursorWashedOut" }) do
         s.ns.RegisterModule(key, {
             Initialize = function() calls[#calls + 1] = "init:" .. key end,
             ApplySettings = function() calls[#calls + 1] = "apply:" .. key end,
         })
     end
     s:initialize():login()
-    same(calls, { "init:mageMacro", "init:simpleItemLevel",
-        "apply:mageMacro", "apply:simpleItemLevel" })
+    same(calls, { "init:mageMacro", "init:cursorWashedOut",
+        "apply:mageMacro", "apply:cursorWashedOut" })
 end)
 
 
 test("late ADDON_LOADED is forwarded only after own settings initialize", function()
     local s = core()
-    local module = s:module("simpleItemLevel")
+    local module = s:module("cursorWashedOut")
     s:event("ADDON_LOADED", "Before")
     equal(#module.addons, 0)
     s:initialize()
@@ -478,7 +472,7 @@ test("module failures are isolated and surfaced through status and error handler
     local s = core()
     s.ns.RegisterModule("mageMacro", { Initialize = function() error("initialize exploded") end,
         ApplySettings = function() error("apply exploded") end })
-    local survivor = s:module("simpleItemLevel")
+    local survivor = s:module("cursorWashedOut")
     s:initialize():login()
     equal(survivor.initialized, 1)
     equal(survivor.applied, 1)
@@ -493,7 +487,7 @@ test("caught failures override a stale module getter and clear after synchronous
         OnAddonLoaded = function() end,
         ApplySettings = function() error("apply failed") end }
     s.ns.RegisterModule("mageMacro", module)
-    local survivor = s:module("simpleItemLevel")
+    local survivor = s:module("cursorWashedOut")
     s:initialize():login()
     equal(survivor.applied, 1)
     contains(s.ns.GetStatus("mageMacro"), "apply failed")
@@ -507,7 +501,7 @@ end)
 test("throwing status getters are contained and do not abort startup or UI refresh", function()
     local s = optionsFixture()
     s.ns.RegisterModule("mageMacro", { GetStatus = function() error("getter failed") end })
-    local survivor = s:module("simpleItemLevel")
+    local survivor = s:module("cursorWashedOut")
     s:initialize():login()
     s:build("General")
     equal(survivor.applied, 1)
@@ -521,7 +515,7 @@ test("broken error handlers and refresh callbacks cannot defeat module isolation
     s.env.geterrorhandler = function() return function() error("handler failed") end end
     s.ns.RefreshOptions = function() error("refresh failed") end
     s.ns.RegisterModule("mageMacro", { ApplySettings = function() error("original failure") end })
-    local survivor = s:module("simpleItemLevel")
+    local survivor = s:module("cursorWashedOut")
     truth(pcall(function() s:initialize():login() end))
     equal(survivor.applied, 1)
     contains(s.ns.GetStatus("mageMacro"), "original failure")
@@ -749,18 +743,18 @@ end)
 
 test("apply requests debounce per module, wait for readiness, and honor cancellation", function()
     local s = core()
-    local macro, bags = s:module("mageMacro"), s:module("simpleItemLevel")
+    local macro, cursor = s:module("mageMacro"), s:module("cursorWashedOut")
     s.ns.RequestApply("mageMacro")
     equal(#s.timers, 0)
     s:initialize():login()
     s.ns.RequestApply("mageMacro")
     s.ns.RequestApply("mageMacro")
-    s.ns.RequestApply("simpleItemLevel")
+    s.ns.RequestApply("cursorWashedOut")
     equal(#s.timers, 2)
     equal(macro.applied, 1)
     s:flush()
     equal(macro.applied, 2)
-    equal(bags.applied, 2)
+    equal(cursor.applied, 2)
     s.ns.RequestApply("mageMacro")
     s.ns.ready = false
     s:flush()
@@ -1171,10 +1165,6 @@ local function checkVisiblePages(s)
         ["Rebirth / Revive"] = { "druidRebirthMacro", "enabled" },
         ["Self Thorns"] = { "druidThornsMacro", "enabled" },
         ["General food macro"] = { "generalFoodWaterMacro", "enabled" },
-        ["Bag upgrade arrows"] = { "simpleItemLevel", "enabled" },
-        ["Inventory bags"] = { "simpleItemLevel", "inventory" },
-        ["Reagent bags"] = { "simpleItemLevel", "reagent" },
-        ["Bank"] = { "simpleItemLevel", "bank" },
         ["Auto Apply Updated Default"] = { "chat", "autoApply" },
         ["Enable Spacer 1"] = { "spacers", "spacer1" },
         ["Enable Spacer 2"] = { "spacers", "spacer2" },
@@ -1218,11 +1208,10 @@ local function checkVisiblePages(s)
 end
 
 
-test("General owns personal tweaks and bag upgrade arrows while other settings have one home", function()
+test("General owns personal tweaks while other settings have one home", function()
     local s = optionsFixture():initialize():login()
     local expected = {
-        General = { "Quest loot sparkles", "Cursor washed-out fix",
-            "Bag upgrade arrows", "Inventory bags", "Reagent bags", "Bank" },
+        General = { "Quest loot sparkles", "Cursor washed-out fix" },
         Skins = { "Total RP 3 EUI Skin", "Skin RestedXP", "Forever palette", "Current step below guide", "Shut up, RXP!",
             "Auctionator", "Forever Dungeon Journal", "LiteMount", "What's Training?", "Journalator" },
         Macro = { "General food macro", "Rebirth / Revive", "Self Thorns",
@@ -1401,7 +1390,7 @@ end)
 
 test("hidden search builders create no frames or labels and activate no modules", function()
     local s = optionsFixture():initialize()
-    local modules = { s:module("mageMacro"), s:module("simpleItemLevel") }
+    local modules = { s:module("mageMacro"), s:module("cursorWashedOut") }
     s.env.EllesmereUI.IsSearchPrebuild = function() return true end
     local frames, db, charDB = #s.frames, copy(s.ns.db), copy(s.ns.charDB)
     for _, page in ipairs(s.pluginRegistration.modules[1].pages) do s:build(page) end
@@ -1427,7 +1416,7 @@ test("public search prebuild API suppresses custom frames without private prebui
         searchCalls = searchCalls + 1
         return true
     end
-    local modules = { s:module("mageMacro"), s:module("simpleItemLevel") }
+    local modules = { s:module("mageMacro"), s:module("cursorWashedOut") }
     local defaults, frames = copy(s.ns.defaults), #s.frames
     local function buildAll()
         for _, page in ipairs(s.pluginRegistration.modules[1].pages) do truth(s:build(page) > 0) end
@@ -1528,97 +1517,16 @@ test("macro rename uses the native input popup and shared settings validation", 
     s:storageUnchanged()
 end)
 
-test("macro and bag status follows updates and cached-page restoration", function()
+test("macro status follows updates and cached-page restoration", function()
     local s = optionsFixture():initialize():login()
-    s.ns.SetStatus("simpleItemLevel", "Bag initial")
     s:build("Macro")
-    s:build("General")
     local macro = s:findLabel("Mage macro name:")
-    local bags = s:findLabel("Bag upgrade arrows: Bag initial", true)
     s.ns.SetStatus("mageMacro", "Waiting for localized spells.")
-    s.ns.SetStatus("simpleItemLevel", "Waiting for EUI Bags.")
     contains(macro.text, "Status: Waiting for localized spells.")
-    equal(bags.text, "Bag upgrade arrows: Waiting for EUI Bags.")
     s.ns.statuses.mageMacro = "Ready"
     s.pluginRegistration.modules[1].onPageCacheRestore("Macro")
     contains(macro.text, "Status: Ready")
     s:storageUnchanged()
-end)
-
-test("dependent bag scopes refresh in place with their parent switch", function()
-    local s = optionsFixture():initialize():login()
-    s:build("General")
-    local states, dependent = {}, {}
-    local eui = s.env.EllesmereUI
-    local function Dependent(cfg)
-        return cfg.text == "Inventory bags" or cfg.text == "Reagent bags" or cfg.text == "Bank"
-    end
-    local function RefreshControls(self, force)
-        equal(self, eui)
-        equal(force, nil, "control changes must not rebuild the page")
-        for _, row in ipairs(s.rows) do
-            for _, cfg in ipairs({ row.left, row.right }) do
-                if Dependent(cfg) then states[cfg] = cfg.disabled() end
-            end
-        end
-    end
-    eui.RefreshPage = RefreshControls
-    local parent
-    for _, row in ipairs(s.rows) do
-        for _, cfg in ipairs({ row.left, row.right }) do
-            if Dependent(cfg) then dependent[#dependent + 1] = cfg end
-            if cfg.text == "Bag upgrade arrows" then parent = cfg end
-        end
-    end
-    truth(parent, "bag master switch must be present")
-    equal(#dependent, 3)
-    local before, rows = copy(s.ns.db), #s.rows
-    parent.setValue(false)
-    for _, cfg in ipairs(dependent) do equal(states[cfg], true) end
-    parent.setValue(true)
-    for _, cfg in ipairs(dependent) do equal(states[cfg], false) end
-    s.ns.db.simpleItemLevel.enabled = false
-    s.pluginRegistration.modules[1].onPageCacheRestore("General")
-    for _, cfg in ipairs(dependent) do equal(states[cfg], true) end
-    s.ns.db.simpleItemLevel.enabled = before.simpleItemLevel.enabled
-    same(s.ns.db, before, "enabling/disabling must preserve dependent preferences")
-    equal(#s.rows, rows)
-    s:storageUnchanged()
-end)
-
-test("missing bag addon greys out its controls without changing preferences", function()
-    for _, loaded in ipairs({ {}, { EllesmereUIBags = true } }) do
-        local s = optionsFixture({ loadedAddons = loaded, db = {
-            calm_forever = true, schemaVersion = 1,
-            simpleItemLevel = { enabled = true, inventory = true, reagent = true, bank = true },
-        } }):initialize():login()
-        local before, charBefore = copy(s.ns.db), copy(s.ns.charDB)
-        s:build("General")
-        local dependencies = {
-            ["Bag upgrade arrows"] = "EllesmereUIBags",
-            ["Inventory bags"] = "EllesmereUIBags",
-            ["Reagent bags"] = "EllesmereUIBags",
-            ["Bank"] = "EllesmereUIBags",
-        }
-        local checked = 0
-        for _, row in ipairs(s.rows) do
-            for _, cfg in ipairs({ row.left, row.right }) do
-                local dependency = dependencies[cfg.text]
-                if dependency then
-                    equal(cfg.disabled(), loaded[dependency] ~= true, cfg.text)
-                    contains(cfg.disabledTooltip(), dependency, "disabled tooltip must identify the dependency")
-                    equal(cfg.getValue(), true, "greying a control must preserve its saved choice")
-                    checked = checked + 1
-                elseif cfg.type == "toggle" then
-                    equal(cfg.disabled(), false, "missing bag addon must not disable unrelated features")
-                end
-            end
-        end
-        equal(checked, 4)
-        same(s.ns.db, before)
-        same(s.ns.charDB, charBefore)
-        s:storageUnchanged()
-    end
 end)
 
 test("TRP skin stays optional and cached dependency state preserves its preference", function()
@@ -1648,59 +1556,6 @@ test("TRP skin stays optional and cached dependency state preserves its preferen
     s.ns.ResetSettings()
     equal(cfg.getValue(), false)
     equal(s.ns.db.totalRP3Skin.future, "keep")
-    s:storageUnchanged()
-end)
-
-test("bag dependency controls wait for a completed load and a usable addon API", function()
-    local s = optionsFixture():initialize():login()
-    s:build("General")
-    local bags
-    for _, row in ipairs(s.rows) do
-        for _, cfg in ipairs({ row.left, row.right }) do
-            if cfg.text == "Bag upgrade arrows" then bags = cfg end
-        end
-    end
-    truth(bags, "bag master switch must be present")
-    s.env.C_AddOns.IsAddOnLoaded = function() return true, false end
-    equal(bags.disabled(), true, "loading is not yet available")
-    s.env.C_AddOns.IsAddOnLoaded = function() return true, true end
-    equal(bags.disabled(), false, "completed loading enables the control")
-    s.env.C_AddOns.IsAddOnLoaded = nil
-    equal(bags.disabled(), true, "missing API leaves dependency controls disabled")
-    s.env.C_AddOns = nil
-    equal(bags.disabled(), true, "missing namespace leaves dependency controls disabled")
-end)
-
-test("late bag addon loads refresh cached controls even when the patch is off", function()
-    local s = optionsFixture({ loadedAddons = {}, db = {
-        simpleItemLevel = { enabled = false },
-    } }):initialize():login()
-    s:build("General")
-    local eui, states, calls = s.env.EllesmereUI, {}, 0
-    eui.RefreshPage = function(self, force)
-        equal(self, eui)
-        equal(force, nil)
-        calls = calls + 1
-        for _, row in ipairs(s.rows) do
-            for _, cfg in ipairs({ row.left, row.right }) do
-                if cfg.disabled then states[cfg.text] = cfg.disabled() end
-            end
-        end
-    end
-    local before, rowCount = copy(s.ns.db), #s.rows
-    s:event("ADDON_LOADED", "UnrelatedAddon")
-    equal(calls, 0, "unrelated addons must not refresh the options")
-    s.loadedAddons.EllesmereUIBags = true
-    s:event("ADDON_LOADED", "EllesmereUIBags")
-    equal(calls, 1)
-    equal(states["Bag upgrade arrows"], false)
-    equal(states["Inventory bags"], true, "scopes remain disabled while their parent is off")
-    s.loadedAddons.EllesmereUIBags = nil
-    s.pluginRegistration.modules[1].onPageCacheRestore("General")
-    equal(calls, 2)
-    equal(states["Bag upgrade arrows"], true, "cached pages recheck dependency availability")
-    same(s.ns.db, before, "dependency loading never changes saved enabled states")
-    equal(#s.rows, rowCount)
     s:storageUnchanged()
 end)
 

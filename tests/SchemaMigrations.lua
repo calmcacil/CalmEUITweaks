@@ -494,8 +494,7 @@ historicalResume.ns.SetSetting("questLootSparkles", "enabled", false)
 Check(historicalResume.cv.graphicsOutlineMode == "2", "Disabling after schema migration restores the original graphics baseline")
 local booleanPreferences = {
     {"mageMacro", "enabled"}, {"druidRebirthMacro", "enabled"}, {"druidThornsMacro", "enabled"},
-    {"generalFoodWaterMacro", "enabled"}, {"simpleItemLevel", "enabled"},
-    {"simpleItemLevel", "inventory"}, {"simpleItemLevel", "reagent"}, {"simpleItemLevel", "bank"},
+    {"generalFoodWaterMacro", "enabled"},
     {"questLootSparkles", "enabled"}, {"cursorWashedOut", "enabled"},
     {"totalRP3Skin", "enabled"},
     {"chat", "autoApply"}, {"spacers", "spacer1"}, {"spacers", "spacer2"},
@@ -588,7 +587,7 @@ AllDisabled(pure, "Pure reset")
 Check(pure.chat == pureRoots.chat and pure.mageMacro == pureRoots.mageMacro and pure.spacerLayouts == pureRoots.spacerLayouts
     and pureHarness.reads == 0 and #pureHarness.writes == 0 and pureHarness.feature.initialized == 0,
     "Pure reset preserves valid nested tables without native or lifecycle effects")
-local malformedPreferences = {schemaVersion = 4, mageMacro = false, simpleItemLevel = "bad", spacers = 3,
+local malformedPreferences = {schemaVersion = 4, mageMacro = false, spacers = 3,
     chat = {autoApply = "bad", default = {export = "keep"}}, spacerLayouts = {[3] = {width = 80}}}
 Check(pureHarness.ns.ResetPreferences(malformedPreferences) == true, "Pure reset repairs malformed known preference tables")
 AllDisabled(malformedPreferences, "Repaired reset")
@@ -598,7 +597,6 @@ Check(malformedPreferences.chat.default.export == "keep" and malformedPreference
 
 preserved.ns.SetSetting("mageMacro", "enabled", true)
 preserved.ns.SetSetting("mageMacro", "name", "My Food")
-preserved.ns.SetSetting("simpleItemLevel", "inventory", true)
 local afterChoice = Copy(preservedAccount)
 local reload = New(preservedAccount, preservedCharacter, nil, {configure = function(ns)
     ns.ResetPreferences = function() error("Marked current data must never repeat baseline reset") end
@@ -611,7 +609,7 @@ local alt = New(preservedAccount, offlineCharacter, nil, {configure = function(n
     ns.ResetPreferences = function() error("An alternate character must not reset an already converted account") end
 end}):initialize():login()
 Check(alt.ns.charDB == offlineCharacter and preservedAccount.mageMacro.enabled and preservedAccount.mageMacro.name == "My Food"
-    and preservedAccount.simpleItemLevel.inventory and #alt:notices() == 0,
+    and #alt:notices() == 0,
     "An alternate character retains account opt-in choices without a second reset or notice")
 Check(preservedAccount.spacerLayouts[2].width == 25 and preservedAccount.spacerLayouts[3].width == 66
     and offlineCharacter.spacers == nil, "A later character lazily seeds only still-missing geometry")

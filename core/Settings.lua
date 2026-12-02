@@ -5,7 +5,6 @@ ns.defaults = {
     druidRebirthMacro = { enabled = false, name = "Rebirth" },
     druidThornsMacro = { enabled = false, name = "Thorns" },
     generalFoodWaterMacro = { enabled = false, name = "Food and Water" },
-    simpleItemLevel = { enabled = false, inventory = false, reagent = false, bank = false },
     questLootSparkles = { enabled = false },
     cursorWashedOut = { enabled = false },
     totalRP3Skin = { enabled = false },

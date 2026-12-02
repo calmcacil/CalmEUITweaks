@@ -56,4 +56,4 @@ body:
     id: other-addons
     attributes:
       label: Related addons and additional context
-      description: Include versions of related addons (such as SimpleItemLevel or WhatsTraining), any recent changes, and any troubleshooting you have already tried.
+      description: Include versions of related addons (such as RestedXP or WhatsTraining), any recent changes, and any troubleshooting you have already tried.
