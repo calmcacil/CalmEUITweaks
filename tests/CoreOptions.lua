@@ -1148,6 +1148,7 @@ local function checkVisiblePages(s)
     end
     local bindings = {
         ["Cursor washed-out fix"] = { "cursorWashedOut", "enabled" },
+        ["Disable Cooldown Manager"] = { "disableCooldownManager", "enabled" },
         ["Quest loot sparkles"] = { "questLootSparkles", "enabled" },
         ["Total RP 3 EUI Skin"] = { "totalRP3Skin", "enabled" },
         ["Skin RestedXP"] = { "restedXPSkin", "enabled" },
@@ -1209,7 +1210,7 @@ end
 test("General owns personal tweaks while other settings have one home", function()
     local s = optionsFixture():initialize():login()
     local expected = {
-        General = { "Quest loot sparkles", "Cursor washed-out fix" },
+        General = { "Quest loot sparkles", "Cursor washed-out fix", "Disable Cooldown Manager" },
         Skins = { "Total RP 3 EUI Skin", "Skin RestedXP", "True Dark", "Current step below guide", "Shut up, RXP!",
             "Auctionator", "Forever Dungeon Journal", "LiteMount", "What's Training?", "Journalator" },
         Macro = { "General food macro", "Rebirth / Revive", "Self Thorns",

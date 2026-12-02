@@ -15,7 +15,7 @@ necessary. Restart the client after installation.
 
 Open `/calmtweaks`, or select **Calm UI Tweaks > Calm's Tweaks** in EUI.
 The pages are General, Skins, Macro, Chat and Spacers. General contains the
-sparkle and cursor fix controls with live feature status.
+sparkle, cursor fix and Cooldown Manager controls with live feature status.
 Configure macro maintenance on Macro, grouped as General, Druid and Mage.
 Use `/calmtweaks status` to check dependencies and errors.
 
@@ -28,6 +28,7 @@ Use `/calmtweaks status` to check dependencies and errors.
 | General macro | Off | Maintains an account-wide food/water macro from the highest conjured items in your bags. |
 | Quest loot sparkles | Off | Enables native quest-object sparkles with normal and raid outlines disabled. |
 | Cursor washed-out fix | Off | Disables the hardware cursor to work around washed-out cursor colors. |
+| Disable Cooldown Manager | Off | Turns off the Blizzard viewer and disables the EllesmereUI Cooldown Manager. |
 | Chat sharing | Manual; automatic updates off | Shares normal tabs, docking order, message groups and channel subscriptions. |
 | Spacer anchors | All four off | Adds invisible, resizable elements to EUI Unlock Mode. |
 
@@ -69,6 +70,17 @@ When replacing ForeverLootSparkles, turn its options off first, then disable
 that addon and restart the game. Console variables persist independently of
 addons. Calm UI Tweaks cannot recover graphics values previously changed by
 another addon; values already configured for sparkles are left as found.
+
+## Disable Cooldown Manager
+
+Enable **Disable Cooldown Manager** on **General** to turn off Blizzard's
+Cooldown Manager, even when the EllesmereUI module is absent or already
+disabled. The account-wide preference applies as each character logs in.
+Reload the UI if the EllesmereUI module is still loaded.
+
+Turning the switch off restores settings Calm changed for the current character.
+Other characters restore their settings on their next login with Calm enabled.
+An already disabled manager stays disabled. Neither manager's layout is changed.
 
 ## Saved-data upgrades
 
@@ -286,7 +298,8 @@ style the same frames.
 ```
 
 Preferences, general-macro ownership, the chat default and spacer geometry use
-`CalmUITweaksDB`. Character-macro ownership and chat apply records use
+`CalmUITweaksDB`. Character-macro ownership, chat apply records and Cooldown
+Manager restoration records use
 `CalmUITweaksCharDB`. These are normal WoW SavedVariables, separate from EUI
 profiles. Existing character spacer geometry seeds missing account layouts on
 that character's first compatible load; established account layouts win. Retired

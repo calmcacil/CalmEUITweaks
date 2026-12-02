@@ -24,6 +24,7 @@ functions\Chat.lua
 functions\Spacers.lua
 functions\QuestLootSparkles.lua
 functions\CursorWashedOut.lua
+functions\DisableCooldownManager.lua
 skins\TotalRP3Frames.lua
 skins\TotalRP3.lua
 skins\RestedXP.lua

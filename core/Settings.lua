@@ -7,6 +7,7 @@ ns.defaults = {
     generalFoodWaterMacro = { enabled = false, name = "Food and Water" },
     questLootSparkles = { enabled = false },
     cursorWashedOut = { enabled = false },
+    disableCooldownManager = { enabled = false },
     totalRP3Skin = { enabled = false },
     restedXPSkin = { enabled = false, trueDark = false, fontSize = 12, bottom = false },
     restedXPQuiet = { enabled = false },
