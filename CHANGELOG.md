@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.2.0...v1.3.0) (2026-12-02)
+
+
+### Features
+
+* streamline EUI 10 tweaks and RestedXP palettes ([#56](https://github.com/calmcacil/CalmEUITweaks/issues/56)) ([fb14624](https://github.com/calmcacil/CalmEUITweaks/commit/fb14624eb50a119046915d4bd0c4cac42eee1480))
+
 ## [1.2.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.1.2...v1.2.0) (2026-11-24)
 
 
