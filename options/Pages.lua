@@ -192,9 +192,12 @@ local function BuildPage(page, parent, y)
             "Enables native quest-object sparkles by disabling normal and raid outlines. Off by default. Disabling restores owned graphics settings; restart the game to remove lingering sparkles."),
             Toggle("cursorWashedOut", "enabled", "Cursor washed-out fix",
                 "Disables the hardware cursor to fix washed-out cursor colors. May cause cursor lag or flickering. Off by default. Disabling restores the previous setting only if still owned."))
+        Row(Toggle("disableCooldownManager", "enabled", "Disable Cooldown Manager",
+            "Turns off Blizzard's viewer and disables the EllesmereUI module. Applies to each character at login. Reload to apply changes to the EUI module."))
         Text(nil, function()
             return "Quest loot sparkles: " .. ns.GetStatus("questLootSparkles")
                 .. "\nCursor washed-out fix: " .. ns.GetStatus("cursorWashedOut")
+                .. "\nDisable Cooldown Manager: " .. ns.GetStatus("disableCooldownManager")
         end, 80)
     elseif page == "Skins" then
         Section("TOTAL RP 3")

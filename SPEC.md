@@ -21,7 +21,8 @@ and page restoration refresh cached labels in place. Native widget refreshes run
 only when this plugin's module is active, without rebuilding pages or refreshing
 another module. Module lookup and native refresh errors use the shared options
 boundary. General contains quest sparkle and cursor fix controls in one full
-row, with cached live status. Macro controls appear only on Macro.
+row, then the Cooldown Manager switch, with cached live status. Macro controls
+appear only on Macro.
 Module and page errors are isolated and clear when the failing operation
 recovers. Repeated reports are deduplicated until recovery; a later recurrence
 reports again.
@@ -31,7 +32,7 @@ reports again.
 | Store | Contents |
 | --- | --- |
 | `CalmUITweaksDB` | Account preferences, general-macro ownership, saved chat default, spacer geometry (`spacerLayouts`) and sparkle/cursor console-variable restoration records. |
-| `CalmUITweaksCharDB` | Character-macro ownership and chat apply records. Initialization removes retired character roots after the legacy spacer import; other keys remain. |
+| `CalmUITweaksCharDB` | Character-macro ownership, chat apply records and Cooldown Manager restoration records. Initialization removes retired character roots after the legacy spacer import; other keys remain. |
 | EUI layout | Native anchor and size-match links, including offsets and growth pins. |
 
 Raw SavedVariables are validated and migrated on this addon's `ADDON_LOADED`,
@@ -266,6 +267,20 @@ preserved, and the target's completed load can activate its skin later.
 - In game, verify cursor colors and responsiveness, toggle/disable/reset,
   preexisting manual workaround, reload, search/page switching and combat deferral.
 
+### Disable Cooldown Manager
+
+- The account-wide switch defaults off. At login for each character, while
+  enabled it sets Blizzard's `cooldownViewerEnabled` to `0`, whether or not
+  EllesmereUI's Cooldown Manager is installed or loaded. It rechecks on relevant
+  CVar changes without polling.
+- Disable the installed EllesmereUI Cooldown Manager module for the active
+  character through the native AddOns API. Show reload status when the loaded
+  module differs from its requested state. Changes wait through combat.
+- Store restoration records per character. When the switch is turned off or
+  preferences are reset, restore only states Calm changed that still match its
+  last write. Other characters restore when they next log in. Leave both
+  managers' layouts untouched.
+
 ### Spacers
 
 - Four independent account switches, off by default, register native Unlock Mode
@@ -413,7 +428,8 @@ native rendering, CVar restoration or macro execution.
   disabled-state tooltips at different UI scales. Switch cached pages and EUI
   profiles; preferences remain independent. Change status while another EUI
   module is selected: it stays untouched and returning refreshes cached controls.
-  General contains sparkle and cursor controls; macro controls have one home.
+  General contains sparkle, cursor and Cooldown Manager controls; macro
+  controls have one home.
 - [ ] Cursor fix: note `HardwareCursor`, enable and confirm `0`, inspect colors,
   lag/flicker, reload/alt, disable and reset restoration. A preexisting manual `0`
   is not acquired; later external writes survive restoration. Check combat
