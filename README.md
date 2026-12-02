@@ -2,22 +2,20 @@
 
 A companion addon for [EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI/)
 on WoW Forever. It adds spacer anchors, shared chat setups, mage, druid and
-general macros, bag upgrade arrows, quest-object sparkles, LFG leader locations
-and a washed-out cursor fix.
+general macros, quest-object sparkles and a washed-out cursor fix.
 
 ## Requirements and installation
 
 - WoW Forever, interface version `16001`. Other clients have not been validated.
 - EllesmereUI with plugin API version 1 or later.
-- Optional: EllesmereUIBags for bag upgrade arrows.
 
 Place the files in `Interface/AddOns/CalmEUITweaks/`, with `CalmEUITweaks.toc`
 directly inside that folder. Rename a GitHub download's extracted folder if
 necessary. Restart the client after installation.
 
 Open `/calmtweaks`, or select **Calm UI Tweaks > Calm's Tweaks** in EUI.
-The pages are General, Macro, Chat and Spacers. General contains the sparkle,
-LFG, cursor fix and bag upgrade arrow controls with live feature status.
+The pages are General, Skins, Macro, Chat and Spacers. General contains the
+sparkle and cursor fix controls with live feature status.
 Configure macro maintenance on Macro, grouped as General, Druid and Mage.
 Use `/calmtweaks status` to check dependencies and errors.
 
@@ -28,9 +26,7 @@ Use `/calmtweaks status` to check dependencies and errors.
 | Mage macro | Off | Maintains a character macro using supported known food/water ranks. |
 | Druid macros | Off | Maintains character macros for Rebirth/Revive and self-cast Thorns. |
 | General macro | Off | Maintains an account-wide food/water macro from the highest conjured items in your bags. |
-| Bag upgrade arrows | Off; all three scopes off | Adds upgrade arrows in EUI inventory, reagent bags and bank; EUI keeps showing native item levels. |
 | Quest loot sparkles | Off | Enables native quest-object sparkles with normal and raid outlines disabled. |
-| LFG leader location | Off | Shows the leader's current zone beside each LFG activity. |
 | Cursor washed-out fix | Off | Disables the hardware cursor to work around washed-out cursor colors. |
 | Chat sharing | Manual; automatic updates off | Shares normal tabs, docking order, message groups and channel subscriptions. |
 | Spacer anchors | All four off | Adds invisible, resizable elements to EUI Unlock Mode. |
@@ -41,26 +37,7 @@ SharedMedia addon; Calm UI Tweaks does not include them.
 
 The addon uses no `OnUpdate` handlers or repeating tickers. Spacer registration
 waits through combat and Unlock Mode sessions; disabled features release their
-event subscriptions. The bag display skips hidden/disabled scopes and reuses
-unchanged item results.
-Opening bags and bag/bank content events trigger updates; equipment and level
-changes refresh comparisons while bags are visible. Equipped item-data
-notifications are subscribed only while a requested lookup is pending in a
-visible scope; reopening bags retries requests whose completion could have been
-missed.
-
-## LFG leader location
-
-Enable **LFG leader location** on **General** to show each listing leader's
-current zone beside the activity in the Looking For Group browser. The label
-uses soft blue text with the row's current font and opacity, including EUI styling. No extra addon
-is required. Disable Where You At if installed to avoid duplicate labels.
-
-Use the zone to judge travel progress while forming a group. It describes only
-the leader, not every member, and does not confirm summoning-stone range.
-Location data updates when the native LFG result refreshes; unavailable zones
-and labels without enough room stay hidden. Disabling or resetting preferences
-hides the labels immediately. The setting is account-wide and defaults off.
+event subscriptions.
 
 ## Cursor washed-out fix
 
@@ -97,7 +74,7 @@ another addon; values already configured for sparkles are left as found.
 
 The 1.0 candidate starts the **Calm Forever v1** saved-data lineage. First load
 converts pre-1.0 accounts once: every known preference returns to its default,
-including macro names, and every switch is off, including all three bag scopes.
+including macro names, and every switch is off.
 Actual macros, account/character macro ownership, saved chat default and apply
 records, spacer geometry, and unknown fields in live settings are preserved.
 Recognized retired feature roots and invalid CVar ledger entries are exceptions.
@@ -191,7 +168,7 @@ If application fails,
 resolve the reported issue and retry **Apply Default**. Only `CUTCHAT2` is
 supported; save a fresh default for older export formats.
 
-## Macros and bag upgrade arrows
+## Macros
 
 Open **Macro** to configure generated macros. Sections are General first, then
 Druid and Mage. Fresh installs, lineage conversion and normal reset leave every
@@ -231,26 +208,11 @@ Updates wait until combat ends. For new macro additions, follow the
 [registration checklist](specs/macro-providers/TECH.md), starting from
 [`docs/templates/MacroProvider.lua`](docs/templates/MacroProvider.lua).
 
-The **BAG UPGRADE ARROWS** section below the personal tweaks on **General**
-controls bag, reagent bag and bank scopes with live status. Scope controls are
-disabled while bag upgrade arrows are off and retain your choices. They are
-greyed out until EllesmereUIBags is loaded. Tooltips identify the required addon;
-saved preferences remain unchanged.
+## Bag upgrade arrows
 
-The arrows use Blizzard's native item API and do not require SimpleItemLevel.
-The feature only adds an up arrow when an item is an item-level upgrade. EUI
-keeps showing its native item-level text and colors; this feature does not hide
-or restyle them. The arrow is red when the item's required level is above your
-level. Comparisons use equipped item levels only: rings and trinkets compare
-against the lower equipped slot, one-handed weapons against the main hand, and
-two-handed weapons must beat both weapon slots. Shields and offhand items
-receive no arrow while a two-handed weapon is equipped. Empty slots count as
-zero; unknown equipped data waits to load. Grey/white items receive arrows only
-for empty matching slots; two-handed candidates require both weapon slots empty.
-These arrows compare item level only, without class usability or stat weighting.
-The `simpleItemLevel` preference key and the three scope switches remain
-unchanged. Disabling removes owned arrows; protected changes wait until combat
-ends.
+For upgrade arrows in EUI Bags, install
+[Pawn for WoW Forever](https://www.curseforge.com/wow/addons/pawn) and enable
+**Bag Upgrade Advisor** in Pawn.
 
 ## Total RP 3 compatibility skin
 
@@ -276,9 +238,8 @@ those properties. Do not combine competing skins for the same TRP3 surface.
 
 ## RestedXP V2 skins
 
-In Skins > RestedXP, enable **Skin RestedXP**. The skin defaults off, with
-**Forever palette** selected. Turn off the palette switch for neutral True
-Dark charcoal. **Guide font size** defaults to 12 on RestedXP's 9-18 scale.
+In Skins > RestedXP, enable **Skin RestedXP**. The skin defaults off. When enabled, it uses
+the Forever palette unless you turn on **True Dark** for neutral charcoal panels. **Guide font size** defaults to 12 on RestedXP's 9-18 scale.
 Use **Current step below guide** to move the current step from above the guide
 to below it. The header uses compact single-line labels to fit its fixed height,
 and the version text is capped at size 10.

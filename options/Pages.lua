@@ -3,7 +3,7 @@ local statusLabels = setmetatable({}, { __mode = "k" })
 local refreshing = false
 local failures = setmetatable({}, { __mode = "k" })
 local ownedError
-local dependencies = { simpleItemLevel = "EllesmereUIBags", totalRP3Skin = "totalRP3" }
+local dependencies = { totalRP3Skin = "totalRP3" }
 
 local function SkinNotices(skins)
     local notices = {}
@@ -190,34 +190,12 @@ local function BuildPage(page, parent, y)
         Section("PERSONAL TWEAKS")
         Row(Toggle("questLootSparkles", "enabled", "Quest loot sparkles",
             "Enables native quest-object sparkles by disabling normal and raid outlines. Off by default. Disabling restores owned graphics settings; restart the game to remove lingering sparkles."),
-            Toggle("lfgLeaderLocation", "enabled", "LFG leader location",
-                "Shows each leader's current zone beside the activity in Looking For Group. Helps judge travel progress; does not measure distance to a summoning stone. Off by default."))
-        Row(Toggle("cursorWashedOut", "enabled", "Cursor washed-out fix",
-            "Disables the hardware cursor to fix washed-out cursor colors. May cause cursor lag or flickering. Off by default. Disabling restores the previous setting only if still owned."))
+            Toggle("cursorWashedOut", "enabled", "Cursor washed-out fix",
+                "Disables the hardware cursor to fix washed-out cursor colors. May cause cursor lag or flickering. Off by default. Disabling restores the previous setting only if still owned."))
         Text(nil, function()
             return "Quest loot sparkles: " .. ns.GetStatus("questLootSparkles")
-                .. "\nLFG leader location: " .. ns.GetStatus("lfgLeaderLocation")
                 .. "\nCursor washed-out fix: " .. ns.GetStatus("cursorWashedOut")
         end, 80)
-        Spacer()
-        Section("BAG UPGRADE ARROWS")
-        local function Scope(key, text, tooltip)
-            local cfg = Toggle("simpleItemLevel", key, text, tooltip)
-            cfg.disabled = function()
-                return not DependencyLoaded("simpleItemLevel") or not ns.GetSettings("simpleItemLevel").enabled
-            end
-            cfg.disabledTooltip = "Requires loaded EllesmereUIBags and enabled bag upgrade arrows."
-            return cfg
-        end
-        Row(DependencyToggle("simpleItemLevel", "Bag upgrade arrows",
-            "Requires EUI Bags. Adds an up arrow when an item beats the equipped item level; red means the required level is not met. EUI keeps displaying item levels."),
-            Scope("inventory", "Inventory bags",
-                "Show upgrade arrows in normal inventory bags when bag upgrade arrows are enabled."))
-        Row(Scope("reagent", "Reagent bags",
-            "Show upgrade arrows in reagent bags when bag upgrade arrows are enabled."),
-            Scope("bank", "Bank",
-                "Show upgrade arrows in bank bags when bag upgrade arrows are enabled."))
-        Text(nil, function() return "Bag upgrade arrows: " .. ns.GetStatus("simpleItemLevel") end)
     elseif page == "Skins" then
         Section("TOTAL RP 3")
         local trpSkin = DependencyToggle("totalRP3Skin", "Total RP 3 EUI Skin",
@@ -231,8 +209,8 @@ local function BuildPage(page, parent, y)
         Section("RESTEDXP")
         local rxpSkin = Toggle("restedXPSkin", "enabled", "Skin RestedXP",
             "Offer to set up the RestedXP V2 skin for the current profile. Off by default.")
-        local rxpPalette = Toggle("restedXPSkin", "forever", "Forever palette",
-            "On: warm panels and bronze borders. Off: True Dark with neutral charcoal panels.")
+        local rxpPalette = Toggle("restedXPSkin", "trueDark", "True Dark",
+            "Use neutral charcoal panels. Off uses the Forever palette with warm panels and bronze borders.")
         rxpPalette.disabled = function() return not ns.GetSettings("restedXPSkin").enabled end
         rxpPalette.disabledTooltip = "Enable Skin RestedXP to choose a palette."
         Row(rxpSkin, rxpPalette)

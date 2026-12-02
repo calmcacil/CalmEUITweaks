@@ -4,8 +4,8 @@ assert(loadfile(root .. "core/Bootstrap.lua"))("CalmEUITweaks", ns)
 assert(loadfile(root .. "core/Settings.lua"))("CalmEUITweaks", ns)
 ns.db = ns.Copy(ns.defaults)
 local prefs = ns.db.restedXPSkin
-assert(prefs.forever and prefs.fontSize == 12 and not prefs.enabled)
-prefs.forever = false
+assert(prefs.trueDark == false and prefs.fontSize == 12 and not prefs.enabled)
+prefs.trueDark = true
 local loaded, popup, saved, reloaded, offers = {}, nil, 0, 0, 0
 local profile = {activeTheme = "Default", unrelated = "keep"}
 local settings = {profile = profile, SaveLocalProfile = function(self)
@@ -73,7 +73,7 @@ assert(baseTheme.edge.edgeFile == "original")
 module:ApplySettings()
 assert(offers == 1 and saved == 0 and reloaded == 0 and profile.activeTheme == "Default")
 
-prefs.forever = true
+prefs.trueDark = false
 prefs.bottom = true
 module:ApplySettings()
 first.onConfirm()

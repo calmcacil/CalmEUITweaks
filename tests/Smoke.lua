@@ -120,22 +120,14 @@ Flush()
 Check(ns.ready, "Login did not start modules")
 Check(#errors == 0, "Module lifecycle error: " .. tostring(errors[1]))
 Check(ns.GetStatus("mageMacro"):find("Disabled"), "Disabled macro module started")
-Check(ns.GetStatus("simpleItemLevel") == "Disabled", "Bag arrows must default off")
 Check(ns.db.calm_forever == true and ns.db.schemaVersion == 1, "Forever baseline did not commit")
 for key, defaults in pairs(ns.defaults) do
     for preference, value in pairs(defaults) do
         if type(value) == "boolean" then
-            local expected = key == "restedXPSkin" and preference == "forever"
-            Check(value == expected and ns.db[key][preference] == expected, "Unexpected preference default")
+            Check(value == false and ns.db[key][preference] == false, "Unexpected preference default")
         end
     end
 end
-Check(ns.SetSetting("simpleItemLevel", "enabled", true), "Bag opt-in rejected")
-Check(ns.SetSetting("simpleItemLevel", "inventory", true), "Bag scope opt-in rejected")
-Flush()
-Check(ns.GetStatus("simpleItemLevel"):find("Waiting"), "Missing native item API not handled")
-Check(ns.SetSetting("simpleItemLevel", "enabled", false), "Bag upgrade arrow switch rejected")
-Check(ns.GetStatus("simpleItemLevel") == "Disabled", "Bag upgrade arrows did not stop")
 ns.ResetSettings()
 Flush()
 Check(ns.charDB.mageMacro.ownedMacros.Keep.lastGeneratedBody == "owned", "Reset lost macro ownership")

@@ -49,7 +49,7 @@ Empty defaults such as spacerLayouts do not erase user contents. This preserves
 nested unknown/provider fields, ownership, chat.default, geometry and restoration
 ledgers. Reuse it for baseline conversion and normal ResetSettings; remove the
 old save-and-reinsert whitelist once redundant. This helper has no lifecycle,
-frames or native writes. Every boolean default, including bag scopes, is false.
+frames or native writes. Every boolean default is false.
 
 Stage the baseline account copy before commit; do not invoke public ResetSettings
 from a migration. Normal settings initialization retains lazy character spacer
