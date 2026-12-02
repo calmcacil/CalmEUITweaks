@@ -389,8 +389,6 @@ test("every plugin toggle is opt in on fresh install and reset", function()
         for key, value in pairs(defaults) do
             if type(value) == "table" then
                 checkDefaults(value, settings[key])
-            elseif defaults == s.ns.defaults.restedXPSkin and key == "forever" then
-                equal(settings[key], true, "Forever palette is the default for the opt-in skin")
             elseif type(value) == "boolean" then
                 equal(value, false, "boolean preference default must be off")
                 equal(settings[key], false, "fresh/reset preference must be off")
@@ -1154,7 +1152,7 @@ local function checkVisiblePages(s)
         ["Total RP 3 EUI Skin"] = { "totalRP3Skin", "enabled" },
         ["Skin RestedXP"] = { "restedXPSkin", "enabled" },
         ["Shut up, RXP!"] = { "restedXPQuiet", "enabled" },
-        ["Forever palette"] = { "restedXPSkin", "forever" },
+        ["True Dark"] = { "restedXPSkin", "trueDark" },
         ["Current step below guide"] = { "restedXPSkin", "bottom" },
         ["Auctionator"] = { "auctionatorSkin", "enabled" },
         ["Forever Dungeon Journal"] = { "foreverDungeonJournalSkin", "enabled" },
@@ -1212,7 +1210,7 @@ test("General owns personal tweaks while other settings have one home", function
     local s = optionsFixture():initialize():login()
     local expected = {
         General = { "Quest loot sparkles", "Cursor washed-out fix" },
-        Skins = { "Total RP 3 EUI Skin", "Skin RestedXP", "Forever palette", "Current step below guide", "Shut up, RXP!",
+        Skins = { "Total RP 3 EUI Skin", "Skin RestedXP", "True Dark", "Current step below guide", "Shut up, RXP!",
             "Auctionator", "Forever Dungeon Journal", "LiteMount", "What's Training?", "Journalator" },
         Macro = { "General food macro", "Rebirth / Revive", "Self Thorns",
             "Maintain character macro" },

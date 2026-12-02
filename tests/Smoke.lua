@@ -124,8 +124,7 @@ Check(ns.db.calm_forever == true and ns.db.schemaVersion == 1, "Forever baseline
 for key, defaults in pairs(ns.defaults) do
     for preference, value in pairs(defaults) do
         if type(value) == "boolean" then
-            local expected = key == "restedXPSkin" and preference == "forever"
-            Check(value == expected and ns.db[key][preference] == expected, "Unexpected preference default")
+            Check(value == false and ns.db[key][preference] == false, "Unexpected preference default")
         end
     end
 end
