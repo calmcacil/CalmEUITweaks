@@ -8,7 +8,6 @@ ns.defaults = {
     simpleItemLevel = { enabled = false, inventory = false, reagent = false, bank = false },
     questLootSparkles = { enabled = false },
     cursorWashedOut = { enabled = false },
-    lfgLeaderLocation = { enabled = false },
     totalRP3Skin = { enabled = false },
     restedXPSkin = { enabled = false, forever = true, fontSize = 12, bottom = false },
     restedXPQuiet = { enabled = false },

@@ -25,7 +25,6 @@ functions\Spacers.lua
 functions\BagItemLevel.lua
 functions\QuestLootSparkles.lua
 functions\CursorWashedOut.lua
-functions\LFGLeaderLocation.lua
 skins\TotalRP3Frames.lua
 skins\TotalRP3.lua
 skins\RestedXP.lua

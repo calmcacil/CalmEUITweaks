@@ -1157,7 +1157,6 @@ local function checkVisiblePages(s)
     local bindings = {
         ["Cursor washed-out fix"] = { "cursorWashedOut", "enabled" },
         ["Quest loot sparkles"] = { "questLootSparkles", "enabled" },
-        ["LFG leader location"] = { "lfgLeaderLocation", "enabled" },
         ["Total RP 3 EUI Skin"] = { "totalRP3Skin", "enabled" },
         ["Skin RestedXP"] = { "restedXPSkin", "enabled" },
         ["Shut up, RXP!"] = { "restedXPQuiet", "enabled" },
@@ -1222,7 +1221,7 @@ end
 test("General owns personal tweaks and bag upgrade arrows while other settings have one home", function()
     local s = optionsFixture():initialize():login()
     local expected = {
-        General = { "Quest loot sparkles", "LFG leader location", "Cursor washed-out fix",
+        General = { "Quest loot sparkles", "Cursor washed-out fix",
             "Bag upgrade arrows", "Inventory bags", "Reagent bags", "Bank" },
         Skins = { "Total RP 3 EUI Skin", "Skin RestedXP", "Forever palette", "Current step below guide", "Shut up, RXP!",
             "Auctionator", "Forever Dungeon Journal", "LiteMount", "What's Training?", "Journalator" },
@@ -1250,16 +1249,16 @@ test("General status follows live changes and cached-page restoration", function
     local label = s:findLabel("Quest loot sparkles:")
     local count, rows = #s.labels, #s.rows
     s.ns.SetStatus("questLootSparkles", "Disabled")
-    s.ns.SetStatus("lfgLeaderLocation", "Waiting for combat to end.")
     contains(label.text, "Quest loot sparkles: Disabled")
-    contains(label.text, "LFG leader location: Waiting for combat to end.")
-    s.ns.ReportError("lfgLeaderLocation", "test failure")
-    contains(label.text, "LFG leader location: Error: test failure")
-    s.ns.ClearError("lfgLeaderLocation")
-    contains(label.text, "LFG leader location: Waiting for combat to end.")
-    s.ns.statuses.lfgLeaderLocation = "Active"
+    s.ns.SetStatus("cursorWashedOut", "Waiting for combat to end.")
+    contains(label.text, "Cursor washed-out fix: Waiting for combat to end.")
+    s.ns.ReportError("cursorWashedOut", "test failure")
+    contains(label.text, "Cursor washed-out fix: Error: test failure")
+    s.ns.ClearError("cursorWashedOut")
+    contains(label.text, "Cursor washed-out fix: Waiting for combat to end.")
+    s.ns.statuses.cursorWashedOut = "Active"
     s.pluginRegistration.modules[1].onPageCacheRestore("General")
-    contains(label.text, "LFG leader location: Active")
+    contains(label.text, "Cursor washed-out fix: Active")
     equal(#s.labels, count, "status changes reuse labels")
     equal(#s.rows, rows, "status changes do not rebuild controls")
 end)

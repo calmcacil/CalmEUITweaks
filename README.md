@@ -2,8 +2,8 @@
 
 A companion addon for [EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI/)
 on WoW Forever. It adds spacer anchors, shared chat setups, mage, druid and
-general macros, bag upgrade arrows, quest-object sparkles, LFG leader locations
-and a washed-out cursor fix.
+general macros, bag upgrade arrows, quest-object sparkles and a washed-out
+cursor fix.
 
 ## Requirements and installation
 
@@ -16,8 +16,8 @@ directly inside that folder. Rename a GitHub download's extracted folder if
 necessary. Restart the client after installation.
 
 Open `/calmtweaks`, or select **Calm UI Tweaks > Calm's Tweaks** in EUI.
-The pages are General, Macro, Chat and Spacers. General contains the sparkle,
-LFG, cursor fix and bag upgrade arrow controls with live feature status.
+The pages are General, Skins, Macro, Chat and Spacers. General contains the
+sparkle, cursor fix and bag upgrade arrow controls with live feature status.
 Configure macro maintenance on Macro, grouped as General, Druid and Mage.
 Use `/calmtweaks status` to check dependencies and errors.
 
@@ -30,7 +30,6 @@ Use `/calmtweaks status` to check dependencies and errors.
 | General macro | Off | Maintains an account-wide food/water macro from the highest conjured items in your bags. |
 | Bag upgrade arrows | Off; all three scopes off | Adds upgrade arrows in EUI inventory, reagent bags and bank; EUI keeps showing native item levels. |
 | Quest loot sparkles | Off | Enables native quest-object sparkles with normal and raid outlines disabled. |
-| LFG leader location | Off | Shows the leader's current zone beside each LFG activity. |
 | Cursor washed-out fix | Off | Disables the hardware cursor to work around washed-out cursor colors. |
 | Chat sharing | Manual; automatic updates off | Shares normal tabs, docking order, message groups and channel subscriptions. |
 | Spacer anchors | All four off | Adds invisible, resizable elements to EUI Unlock Mode. |
@@ -48,19 +47,6 @@ changes refresh comparisons while bags are visible. Equipped item-data
 notifications are subscribed only while a requested lookup is pending in a
 visible scope; reopening bags retries requests whose completion could have been
 missed.
-
-## LFG leader location
-
-Enable **LFG leader location** on **General** to show each listing leader's
-current zone beside the activity in the Looking For Group browser. The label
-uses soft blue text with the row's current font and opacity, including EUI styling. No extra addon
-is required. Disable Where You At if installed to avoid duplicate labels.
-
-Use the zone to judge travel progress while forming a group. It describes only
-the leader, not every member, and does not confirm summoning-stone range.
-Location data updates when the native LFG result refreshes; unavailable zones
-and labels without enough room stay hidden. Disabling or resetting preferences
-hides the labels immediately. The setting is account-wide and defaults off.
 
 ## Cursor washed-out fix
 

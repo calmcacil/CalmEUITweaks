@@ -20,8 +20,8 @@ using a fresh `EllesmereUI.BlankRowCfg()` for that slot. Hidden search builds us
 and page restoration refresh cached labels in place. Native widget refreshes run
 only when this plugin's module is active, without rebuilding pages or refreshing
 another module. Module lookup and native refresh errors use the shared options
-boundary. General contains quest sparkle and LFG controls in one full row, then
-the cursor fix with a fresh blank right slot, then a BAG UPGRADE ARROWS section,
+boundary. General contains quest sparkle and cursor fix controls in one full
+row, then a BAG UPGRADE ARROWS section,
 with cached live status throughout. Macro controls appear only on Macro.
 Module and page errors are isolated and clear when the failing operation
 recovers. Repeated reports are deduplicated until recovery; a later recurrence
@@ -90,7 +90,7 @@ recognized retired account roots (`gatheringSparkles`, `whatsTraining`, `anchorG
 The bridge then restores full historical quest graphics and `HardwareCursor`
 ledgers before staging a known preference-leaf reset, including macro names.
 Feature switches are false: all macro providers, bag arrows and inventory/reagent/bank
-scopes, quest sparkles, cursor fix, LFG labels, chat automation and four spacers.
+scopes, quest sparkles, cursor fix, chat automation and four spacers.
 Valid live tables retain unknown nested/provider keys. Account/character macro
 ownership, real macros, chat default/receipts, geometry and unknown root keys
 survive; explicitly retired roots and invalid ledger entries are exceptions.
@@ -267,29 +267,6 @@ preserved, and the target's completed load can activate its skin later.
 - In game, verify cursor colors and responsiveness, toggle/disable/reset,
   preexisting manual workaround, reload, search/page switching and combat deferral.
 
-### LFG leader location
-
-- One account toggle on General defaults off. It adds the listing leader's
-  current `areaName` beside the native LFG activity, using
-  `C_LFGList.GetSearchResultLeaderInfo`. This is a zone hint for group formation,
-  not stone-distance detection or a report about every member.
-- Labels use soft blue text and inherit the current activity font, shadow,
-  opacity and line height.
-  They occupy only the gap before group data, without changing native content.
-  Missing/blank zones, hidden results, section dividers and insufficient space
-  produce no label. Pooled rows reuse labels and hide stale zones on refresh.
-- A secure post-hook on `LFGBrowseSearchEntry_Update` follows native result
-  updates. Enabling refreshes existing ScrollBox rows; disabling/reset hides
-  owned labels immediately. The once-installed hook does no work while disabled.
-  No polling or extra search requests run. Late loading of
-  `Blizzard_GroupFinder_VanillaStyle` retries through the shared lifecycle.
-- Decoration changes defer through combat; affected labels hide until visible
-  rows refresh after combat. The combat-end subscription exists only while work
-  is pending. Missing native APIs leave the feature waiting. Callback failures
-  use the shared module error boundary. No third-party code or assets are used.
-- Native row fields and update functions are outside EUI's plugin API; verify
-  their behavior when updating the Forever client or EUI skin.
-
 ### Spacers
 
 - Four independent account switches, off by default, register native Unlock Mode
@@ -412,7 +389,7 @@ must not contain font files; use a separate personal SharedMedia addon.
 | Directory | Responsibility |
 | --- | --- |
 | `core/` | Settings, lifecycle, commands and module registry. |
-| `functions/` | Macro maintenance, bags, chat, LFG, spacers and console-variable features. |
+| `functions/` | Macro maintenance, bags, chat, spacers and console-variable features. |
 | `macros/` | Class-specific macro providers. |
 | `options/` | Native EUI plugin registration, pages and chat dialogs. |
 | `tests/` | Standalone Lua regression tests with mocked WoW/EUI APIs. |
@@ -450,7 +427,7 @@ native rendering, CVar restoration or macro execution.
 
 - [ ] Fresh/empty account: confirm `calm_forever = true`, `schemaVersion = 1`, no
   conversion notice and every switch off: four macro providers, bag arrows and
-  inventory/reagent/bank scopes, quest sparkles, cursor, LFG, chat auto-apply and
+  inventory/reagent/bank scopes, quest sparkles, cursor, chat auto-apply and
   four spacers. No macro, chat or native CVar changes occur on an empty baseline.
 - [ ] Convert unmarked legacy schema 0..4/CVar 0..1 fixtures, including enabled
   features and renamed macros. Verify old cleanup precedes the v1 commit, every
@@ -476,7 +453,7 @@ native rendering, CVar restoration or macro execution.
   disabled-state tooltips at different UI scales. Switch cached pages and EUI
   profiles; preferences remain independent. Change status while another EUI
   module is selected: it stays untouched and returning refreshes cached controls.
-  General contains sparkle/LFG/cursor/bags; macro controls have one home.
+  General contains sparkle/cursor/bags; macro controls have one home.
 - [ ] Cursor fix: note `HardwareCursor`, enable and confirm `0`, inspect colors,
   lag/flicker, reload/alt, disable and reset restoration. A preexisting manual `0`
   is not acquired; later external writes survive restoration. Check combat
@@ -484,10 +461,6 @@ native rendering, CVar restoration or macro execution.
 - [ ] Quest sparkles: enable near a lootable quest object; check all normal/raid
   outline changes, graphics presets, reload/alt, combat, disable/reset restoration
   and a full restart for lingering effects. Ore/herb approach effects stay absent.
-- [ ] LFG: disable Where You At. Enable with the browser already open; inspect
-  solo/group listings, recycled rows, long/missing zones, narrow space, filters,
-  native refreshes and EUI styling/scales. Check late UI load, combat/end,
-  disable/reset/reload and cached status. Labels describe leader zones, not range.
 - [ ] All four macro providers: mage learned/unlearned localized food/water tiers
   and left/right clicks; druid Rebirth/Revive combat branches and self-Thorns;
   general account macro's highest food/water bag ranks after pickup/consume/trade

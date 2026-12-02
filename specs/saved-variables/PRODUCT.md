@@ -20,7 +20,7 @@ explicitly changes them.
 
 3. On conversion, every known preference returns to its default, including macro
    names. Every boolean preference is false: macros, bag arrows and all three
-   bag scopes, quest sparkles, cursor fix, LFG labels, chat automation and four
+   bag scopes, quest sparkles, cursor fix, chat automation and four
    spacers. A feature only activates after explicit user action.
 
 4. Conversion preserves actual game macros, account and character macro

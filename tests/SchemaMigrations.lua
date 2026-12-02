@@ -168,11 +168,11 @@ for _, checkpoint in ipairs({{}, {cvarVersion = 0}, {cvarVersion = 1}, {schemaVe
     {schemaVersion = 4, version = 1}, {schemaVersion = 4, cvarVersion = 1},
     {schemaVersion = 4, version = 1, cvarVersion = 1}}) do
     local account = Copy(checkpoint)
-    account.lfgLeaderLocation = { enabled = true }
+    account.cursorWashedOut = { enabled = true }
     local s = New(account, {version = 1}):initialize()
     Check(s.ns.db == account and account.calm_forever == true and account.schemaVersion == 1,
         "Recognized legacy checkpoints convert in the original root")
-    Check(account.lfgLeaderLocation.enabled == false, "Every legacy checkpoint resets opt-in preferences")
+    Check(account.cursorWashedOut.enabled == false, "Every legacy checkpoint resets opt-in preferences")
     Check(account.cvarVersion == nil and account.version == nil,
         "General adoption removes known old markers")
     Check(#s:notices() == 0, "Upgrade notices wait until login")
@@ -496,7 +496,7 @@ local booleanPreferences = {
     {"mageMacro", "enabled"}, {"druidRebirthMacro", "enabled"}, {"druidThornsMacro", "enabled"},
     {"generalFoodWaterMacro", "enabled"}, {"simpleItemLevel", "enabled"},
     {"simpleItemLevel", "inventory"}, {"simpleItemLevel", "reagent"}, {"simpleItemLevel", "bank"},
-    {"questLootSparkles", "enabled"}, {"cursorWashedOut", "enabled"}, {"lfgLeaderLocation", "enabled"},
+    {"questLootSparkles", "enabled"}, {"cursorWashedOut", "enabled"},
     {"totalRP3Skin", "enabled"},
     {"chat", "autoApply"}, {"spacers", "spacer1"}, {"spacers", "spacer2"},
     {"spacers", "spacer3"}, {"spacers", "spacer4"},
@@ -599,7 +599,6 @@ Check(malformedPreferences.chat.default.export == "keep" and malformedPreference
 preserved.ns.SetSetting("mageMacro", "enabled", true)
 preserved.ns.SetSetting("mageMacro", "name", "My Food")
 preserved.ns.SetSetting("simpleItemLevel", "inventory", true)
-preserved.ns.SetSetting("lfgLeaderLocation", "enabled", true)
 local afterChoice = Copy(preservedAccount)
 local reload = New(preservedAccount, preservedCharacter, nil, {configure = function(ns)
     ns.ResetPreferences = function() error("Marked current data must never repeat baseline reset") end
@@ -612,7 +611,7 @@ local alt = New(preservedAccount, offlineCharacter, nil, {configure = function(n
     ns.ResetPreferences = function() error("An alternate character must not reset an already converted account") end
 end}):initialize():login()
 Check(alt.ns.charDB == offlineCharacter and preservedAccount.mageMacro.enabled and preservedAccount.mageMacro.name == "My Food"
-    and preservedAccount.simpleItemLevel.inventory and preservedAccount.lfgLeaderLocation.enabled and #alt:notices() == 0,
+    and preservedAccount.simpleItemLevel.inventory and #alt:notices() == 0,
     "An alternate character retains account opt-in choices without a second reset or notice")
 Check(preservedAccount.spacerLayouts[2].width == 25 and preservedAccount.spacerLayouts[3].width == 66
     and offlineCharacter.spacers == nil, "A later character lazily seeds only still-missing geometry")
