@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.3.0...v1.4.0) (2026-12-02)
+
+
+### Features
+
+* add an account-wide cooldown manager off switch ([#58](https://github.com/calmcacil/CalmEUITweaks/issues/58)) ([a831547](https://github.com/calmcacil/CalmEUITweaks/commit/a831547cb628268798b1a704be8fcb28e000f379))
+
 ## [1.3.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.2.0...v1.3.0) (2026-12-02)
 
 
