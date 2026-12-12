@@ -24,8 +24,11 @@ local function Exception(err)
     if ns.ReportError then pcall(ns.ReportError, "chat", err) end
     return false, status
 end
+local applying = false
 local function Boundary(fn, ...)
+    applying = true
     local result = { pcall(fn, ...) }
+    applying = false
     if not result[1] then
         local ok, reason = Exception(result[2])
         if UpdateEvents then UpdateEvents() end
@@ -47,6 +50,15 @@ local function Number(value, low, high, integer)
 end
 local function Text(value, max)
     return type(value) == "string" and #value > 0 and #value <= max and not value:find("%c")
+end
+local function SharedChannels(layout)
+    local names = {}
+    for _, w in ipairs(layout.windows) do
+        if w.id ~= 2 then
+            for _, name in ipairs(w.channels) do names[name] = true end
+        end
+    end
+    return names
 end
 local function Validate(layout)
     if type(layout) ~= "table" or not Number(#layout.windows, 2, MAX_WINDOWS, true) then return false end
@@ -70,6 +82,13 @@ local function Validate(layout)
             end
         end
     end
+    if layout.order then
+        local names = SharedChannels(layout)
+        for _, name in ipairs(layout.order) do
+            if not names[name] then return false end
+            names[name] = nil
+        end
+    end
     local count = 0
     for _ in pairs(dock) do count = count + 1 end
     for i = 1, count do if not dock[i] then return false end end
@@ -80,7 +99,7 @@ end
 -- Fixed fields and hex strings keep the decoder bounded and non-executable.
 local fields = { "id", "name", "shown", "dock" }
 local function Encode(layout)
-    local tokens = { "CUTCHAT2", tostring(layout.selected), tostring(#layout.windows) }
+    local tokens = { layout.order and "CUTCHAT3" or "CUTCHAT2", tostring(layout.selected), tostring(#layout.windows) }
     local function Add(value)
         if value == nil then tokens[#tokens + 1] = "-"
         elseif type(value) == "boolean" then tokens[#tokens + 1] = value and "T" or "F"
@@ -95,6 +114,10 @@ local function Encode(layout)
             for _, value in ipairs(list) do Add(value) end
         end
     end
+    if layout.order then
+        Add(#layout.order)
+        for _, name in ipairs(layout.order) do Add(name) end
+    end
     return table.concat(tokens, ":")
 end
 local function Decode(text)
@@ -106,7 +129,9 @@ local function Decode(text)
         if token == "" then return nil, "Truncated chat export." end
         tokens[#tokens + 1] = token
     end
-    if tokens[1] ~= "CUTCHAT2" then return nil, "Unsupported chat export version; save a new tabs-only default or import CUTCHAT2." end
+    if tokens[1] ~= "CUTCHAT2" and tokens[1] ~= "CUTCHAT3" then
+        return nil, "Unsupported chat export version; import CUTCHAT2 or CUTCHAT3."
+    end
     local pos = 2
     local function Take()
         local token = tokens[pos]; pos = pos + 1
@@ -134,6 +159,16 @@ local function Decode(text)
                 for j = 1, length do list[j] = Take(); if list[j] == nil then error("Invalid list entry") end end
             end
             value.windows[i] = w
+        end
+        if tokens[1] == "CUTCHAT3" then
+            local length = Take()
+            if not Number(length, 2, 64, true) then error("Invalid channel order length") end
+            value.order = {}
+            for i = 1, length do
+                local name = Take()
+                if not Text(name, 256) then error("Invalid channel order") end
+                value.order[i] = name
+            end
         end
         if pos ~= #tokens + 1 or not Validate(value) then error("Invalid layout") end
         for _, w in ipairs(value.windows) do table.sort(w.groups); table.sort(w.channels) end
@@ -208,10 +243,27 @@ local function Preflight(layout)
         end
     end
     if layout then
+        if layout.order and (type(GetChannelList) ~= "function" or not C_ChatInfo
+            or type(C_ChatInfo.SwapChatChannelsByChannelIndex) ~= "function") then
+            return false, "Channel ordering is unavailable on this client."
+        end
         if #layout.windows - 2 > available then return false, "This client supports fewer normal chat tabs." end
         return CompatibleGroups(layout)
     end
     return true
+end
+-- GetChannelList returns numbered triples, including disabled channels. Slots
+-- can have gaps; a triple's position in the list is not its channel number.
+local function ChannelSlots()
+    local entries, slots, disabled = { GetChannelList() }, {}, {}
+    for i = 1, #entries, 3 do
+        local slot, name = entries[i], entries[i + 1]
+        if type(slot) == "number" and slot > 0 and name then
+            slots[name] = slot
+            disabled[name] = entries[i + 2]
+        end
+    end
+    return slots, disabled
 end
 local function Capture()
     local ok, reason = Preflight()
@@ -242,6 +294,17 @@ local function Capture()
     local compatible, problem = CompatibleGroups(layout)
     if not compatible then return nil, problem end
     for _, w in ipairs(layout.windows) do table.sort(w.groups); table.sort(w.channels) end
+    if type(GetChannelList) == "function" then
+        local slots, order = ChannelSlots(), {}
+        for name in pairs(SharedChannels(layout)) do
+            if slots[name] then order[#order + 1] = name end
+        end
+        if #order > 64 then return nil, "Too many channels to save." end
+        if #order > 1 then
+            table.sort(order, function(a, b) return slots[a] < slots[b] end)
+            layout.order = order
+        end
+    end
     return layout
 end
 local function Receipt(work)
@@ -256,6 +319,43 @@ local function Subscribed(id, name)
     local channels = { GetChatWindowChannels(id) }
     for index = 1, #channels, 2 do if channels[index] == name then return true end end
     return false
+end
+local function RestoreOrder(order)
+    local slots, disabled = ChannelSlots()
+    local targets, occupants = {}, {}
+    for _, name in ipairs(order) do
+        local slot = slots[name]
+        if not slot or disabled[name] or occupants[slot] then return false end
+        targets[#targets + 1], occupants[slot] = slot, name
+    end
+    -- Permute only the slots already occupied by shared channels.
+    table.sort(targets)
+    for i, name in ipairs(order) do
+        local from, to = slots[name], targets[i]
+        if from ~= to then
+            local other = occupants[to]
+            if not other or occupants[from] ~= name or slots[other] ~= to
+                or disabled[name] or disabled[other] then return false end
+            local a, b = "CHANNEL" .. from, "CHANNEL" .. to
+            if not ChatTypeInfo or not ChatTypeInfo[a] or not ChatTypeInfo[b] then return false end
+            -- As in Blizzard's channel settings, colors belong to names, not numbers.
+            local first, second = ChatTypeInfo[a], ChatTypeInfo[b]
+            ChatTypeInfo[a], ChatTypeInfo[b] = second, first
+            local ok, err = pcall(C_ChatInfo.SwapChatChannelsByChannelIndex, from, to)
+            slots, disabled = ChannelSlots()
+            if slots[name] ~= to or slots[other] ~= from then
+                ChatTypeInfo[a], ChatTypeInfo[b] = first, second
+                if not ok then error(err) end
+                return false
+            end
+            occupants[from], occupants[to] = other, name
+            if not ok then error(err) end
+        end
+    end
+    for i, name in ipairs(order) do
+        if slots[name] ~= targets[i] or disabled[name] then return false end
+    end
+    return true
 end
 local function Channels(work)
     local waiting = false
@@ -272,6 +372,10 @@ local function Channels(work)
         end
     end
     if waiting then Status("Waiting for required chat channels; default not yet applied."); return false, status end
+    if work.layout.order and not RestoreOrder(work.layout.order) then
+        Status("Waiting for channel order; default not yet applied.")
+        return false, status
+    end
     Receipt(work)
     return true, "Chat default applied."
 end
@@ -498,6 +602,8 @@ function Chat:Initialize()
     if frame then return end
     frame = CreateFrame("Frame")
     frame:SetScript("OnEvent", function(_, event, ...)
+        -- Joining or swapping can synchronously fire CHANNEL_UI_UPDATE.
+        if applying then return end
         if event == "CHAT_MSG_CHANNEL_NOTICE" then
             if not pending or not pending.restored or select(1, ...) ~= "YOU_JOINED" then return end
             local channel = select(9, ...) or select(2, ...)
