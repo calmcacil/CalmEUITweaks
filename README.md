@@ -29,7 +29,7 @@ Use `/calmtweaks status` to check dependencies and errors.
 | Quest loot sparkles | Off | Enables native quest-object sparkles with normal and raid outlines disabled. |
 | Cursor washed-out fix | Off | Disables the hardware cursor to work around washed-out cursor colors. |
 | Disable Cooldown Manager | Off | Turns off the Blizzard viewer and disables the EllesmereUI Cooldown Manager. |
-| Chat sharing | Manual; automatic updates off | Shares normal tabs, docking order, message groups and channel subscriptions. |
+| Chat sharing | Manual; automatic updates off | Shares normal tabs, docking order, message groups, channel subscriptions and channel order. |
 | Spacer anchors | All four off | Adds invisible, resizable elements to EUI Unlock Mode. |
 
 Features can be configured independently. Missing optional dependencies leave
@@ -155,13 +155,25 @@ Configure chat on one character, then use the **Chat** page:
 
 - **Save Default** captures an account-wide setup, replacing the previous default after confirmation.
 - **Apply Default** replaces this character's normal tabs and routing after confirmation, closing extra normal tabs and joining required channels.
-- **Export Default / Import Default** transfer a `CUTCHAT2` string. Import saves the default without immediately changing live chat.
+- **Export Default / Import Default** transfer a `CUTCHAT3` string when the default includes channel order. Import saves the default without immediately changing live chat. Older `CUTCHAT2` defaults still work and do not reorder channels.
 - **Auto Apply Updated Default** checks at login and applies only when the saved default is newer than this character's applied default, or no apply record exists. It defaults off.
 
 The setup includes tab names, docking order, selected tab, message groups and
 per-tab channel names. Existing tabs retain their history, position, size,
 fonts and styling. Combat-log filters, reserved voice windows and temporary
 whisper windows remain local. Newly created tabs use native defaults.
+
+**Check your numbered shortcuts after applying.** Save Default records the
+relative order of channels in your normal tabs that have a number in WoW's
+channel list. Save again after joining your usual channels to add order to an
+old default. With fewer than two numbered channels, the export stays `CUTCHAT2`.
+Update the receiving addon before importing `CUTCHAT3`.
+
+Both manual and automatic apply use the destination character's available
+slots. For example, if the default puts Trade before General and this character
+has General on /1, a private channel on /2 and Trade on /3, Trade moves to /1
+and General to /3. The private channel stays on /2. Channel colors follow the
+channels. Check macros that send to numbered channels before using them.
 
 Unsupported message groups are skipped according to the running client's
 definitions. Application waits for combat to end and for chat/channels to be

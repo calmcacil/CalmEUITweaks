@@ -17,7 +17,7 @@ ns.ChatOptions = {
     SaveDefault = Guard(function()
         EllesmereUI:ShowConfirmPopup({
             title = "Save Chat Default",
-            message = "Save this character's current chat setup as the account-wide default? This replaces the previous default for all characters.",
+            message = "Save this character's chat tabs, subscriptions and channel order as the account-wide default? This replaces the previous default for all characters.",
             confirmText = "Save Default", cancelText = "Cancel",
             onConfirm = Guard(function()
                 Run("SaveDefault", "Chat default saved from this character.")
@@ -27,7 +27,7 @@ ns.ChatOptions = {
     ApplyDefault = Guard(function()
         EllesmereUI:ShowConfirmPopup({
             title = "Apply Chat Default",
-            message = "Replace this character's normal chat tabs and message/channel routing with the saved default? Extra normal tabs will be closed and required channels joined. Window position, size, styling, history, combat-log filters and the reserved voice tab stay local.",
+            message = "Replace normal chat tabs and routing? Extra tabs close and required channels join. Restoring channel order can change which channel /1 or /2 sends to. Window styling, history, combat-log filters and the voice tab stay local.",
             confirmText = "Apply Default", cancelText = "Cancel",
             onConfirm = Guard(function()
                 Run("ApplyDefault", "Chat default applied to this character.")

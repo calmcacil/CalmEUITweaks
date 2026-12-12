@@ -298,7 +298,15 @@ preserved, and the target's completed load can activate its skin later.
 ### Chat sharing
 
 - `CUTCHAT2` stores normal tab names, logical tab IDs, docking order, selected
-  tab, message groups and channel names. Older formats are rejected.
+  tab, message groups and channel names. It never requests a reorder.
+  `CUTCHAT3` appends a count and 2..64 distinct subscribed channel names in
+  relative slot order. Both formats use the existing export string and receipt
+  fields; no SavedVariables migration is required. Older formats are rejected.
+- Capture includes only numbered channels subscribed by normal tabs, once per
+  name. With fewer than two, save `CUTCHAT2`. Never infer order from tab lists.
+  After subscriptions are ready, both apply paths reorder only the shared slots
+  and move their local colors with them. Gaps and unrelated channels stay put.
+  A disabled channel or unconfirmed swap keeps the receipt pending.
 - Capture, import and apply filter groups against nonempty runtime `ChatTypeGroup`
   definitions. Unsupported groups are omitted; malformed transfer data is rejected.
   Missing runtime definitions defer application. Valid manual requests also wait
@@ -458,6 +466,9 @@ native rendering, CVar restoration or macro execution.
   history, styling and local windows. First Save/Import enables Apply/Export
   immediately. Confirm one-time login auto-apply only for a newer default,
   delayed readiness/combat completion and no mid-session automatic overwrite.
+  Compare /1 and /2 and colors before and after applying on a second character
+  and reloading. Check an unrelated channel between shared slots, a city-only
+  channel, a password prompt and a legacy CUTCHAT2 import.
 
 Stable publication requires completed testing and explicit publication approval.
 An explicitly authorized alpha may be pushed and published for testing after

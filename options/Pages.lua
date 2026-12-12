@@ -297,13 +297,13 @@ local function BuildPage(page, parent, y)
         Row(Button("Save Default", "SaveDefault", "Save this character's current chat setup as the account-wide default."),
             Button("Apply Default", "ApplyDefault", "Replace normal chat tabs and message/channel routing without moving or restyling chat windows.", true))
         Row(Toggle("chat", "autoApply", "Auto Apply Updated Default",
-            "Account-wide opt-in: at login, apply only when the saved default is newer than this character's applied default. Enabling this or importing a default after login waits for the next login."))
+            "At login, apply a newer account default, including channel order. This can change /1 and /2. Enabling this or importing a default after login waits for the next login."))
         Text(nil, function() return ns.Chat.GetSummary() end, 60)
         Spacer()
         Section("EXPORT AND IMPORT")
         Row(Button("Export Default", "ExportDefault", "Copy the saved default as a portable chat setup string.", true),
             Button("Import Default", "ImportDefault", "Replace the saved default from a chat setup string. Does not immediately change this character's chat."))
-        Text("Shares normal tabs, docking order, message groups and channels. Window styling and history stay local.")
+        Text("Shares tabs, groups and channel order. Check /1 and /2 after applying. Styling and history stay local.")
     elseif page == "Spacers" then
         Section("EDIT MODE SPACERS")
         local function SpacerToggle(index)

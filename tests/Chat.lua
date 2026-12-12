@@ -558,4 +558,88 @@ do
     Check(waiting.writes == 0 and next(waiting.events[1].events) == nil,
         "A terminal API failure releases previously queued manual readiness work")
 end
+do
+    local function Ordered(saved, joined)
+        local s, ns, chat = New(saved)
+        s.joined, s.swaps, s.disabled = joined, 0, {}
+        ChatTypeInfo = {}
+        for name, slot in pairs(joined) do ChatTypeInfo["CHANNEL" .. slot] = { owner = name } end
+        GetChannelList = function()
+            local entries = {}
+            for name, slot in pairs(s.joined) do
+                entries[#entries + 1] = slot
+                entries[#entries + 1] = name
+                entries[#entries + 1] = s.disabled[name] or false
+            end
+            return unpack(entries)
+        end
+        C_ChatInfo = { SwapChatChannelsByChannelIndex = function(a, b)
+            assert(not s.combat and a ~= b and a ~= 2 and b ~= 2, "Invalid or unrelated slot")
+            s.swaps = s.swaps + 1
+            if s.refuse then return end
+            for name, slot in pairs(s.joined) do
+                if slot == a then s.joined[name] = b elseif slot == b then s.joined[name] = a end
+            end
+            s:Event("CHANNEL_UI_UPDATE")
+        end }
+        return s, ns, chat
+    end
+
+    local src, db, save = Ordered(nil, { Trade = 1, Private = 2, LookingForGroup = 3, General = 4 })
+    src.windows[1].channels = { "General", "Trade", "LookingForGroup" }
+    Check(save.SaveDefault(), "Save across multiple tabs")
+    local ordered = save.ExportDefault()
+    Check(ordered:match("^CUTCHAT3:") and not ordered:find("S50726976617465", 1, true),
+        "Ordered export excludes unrelated joined channel names")
+    src.joined.Trade, src.joined.General = 4, 1
+    Check(save.SaveDefault() and save.ExportDefault() ~= ordered, "Order alone changes export")
+
+    local function destination()
+        return Ordered(nil, { General = 1, Private = 2, Trade = 4, LookingForGroup = 7 })
+    end
+    local dest, destNS, apply = destination()
+    Check(apply.ImportDefault(ordered) and apply.ExportDefault() == ordered and dest.swaps == 0,
+        "Ordered import roundtrips without applying")
+    local original = destNS.db.chat.default
+    for _, tail in ipairs({ "S5472616465", "S50726976617465", "-", "T", "1" }) do
+        Check(not apply.ImportDefault((ordered:gsub("[^:]+$", tail))) and destNS.db.chat.default == original,
+            "Reject duplicate, unrelated or malformed ordered names")
+    end
+    Check(apply.ApplyDefault() and dest.swaps == 2 and dest.joined.Trade == 1
+        and dest.joined.LookingForGroup == 4 and dest.joined.General == 7 and dest.joined.Private == 2,
+        "Three-way ordering preserves gaps and unrelated slots")
+    for name, slot in pairs(dest.joined) do
+        Check(ChatTypeInfo["CHANNEL" .. slot].owner == name, "Channel color follows name")
+    end
+    Check(apply.ApplyDefault() and dest.swaps == 2 and dest.windows[1].history[1] == "untouched",
+        "Reapplying an ordered preset leaves numbers and history intact")
+    Check(apply.ImportDefault(exported) and apply.ApplyDefault() and dest.swaps == 2
+        and apply.ExportDefault() == exported, "Legacy export never renumbers channels")
+
+    local delayed, delayedNS, auto = destination()
+    Check(auto.ImportDefault(ordered), "Imported auto default")
+    delayedNS.db.chat.autoApply = true
+    delayed.joined.Trade, delayed.blocked.Trade = nil, true
+    delayed:Login(); delayed:Flush()
+    Check(auto.NeedsApply() and delayed.swaps == 0, "No partial swap while waiting for city or password")
+    delayed.joined.Trade, delayed.disabled.Trade = 4, true
+    delayed:Event("CHANNEL_UI_UPDATE")
+    Check(auto.NeedsApply() and delayed.swaps == 0, "Disabled channel stays pending")
+    delayed.combat, delayed.disabled.Trade = true, false
+    delayed:Event("CHANNEL_UI_UPDATE")
+    Check(delayed.swaps == 0 and auto.NeedsApply(), "Order waits through combat")
+    delayed.combat = false
+    delayed:Event("PLAYER_REGEN_ENABLED")
+    Check(delayed.swaps == 2 and not auto.NeedsApply() and next(delayed.events[1].events) == nil,
+        "Ordered auto apply completes once and releases listeners")
+
+    local failed, failedNS, retry = destination()
+    failed.refuse = true
+    assert(retry.ImportDefault(ordered))
+    Check(not retry.ApplyDefault() and ChatTypeInfo.CHANNEL1.owner == "General"
+        and failedNS.charDB.chat.appliedExport == nil, "Rejected swap restores colors and withholds receipt")
+    failed.refuse = false
+    failed:Event("CHANNEL_UI_UPDATE")
+    Check(not retry.NeedsApply() and failed.joined.Trade == 1, "Retry uses current slots")
+end
 print("Chat tests passed: " .. passed)
