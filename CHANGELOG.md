@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.4.0...v1.5.0) (2026-12-12)
+
+
+### Features
+
+* **chat:** preserve shared channel order across characters ([#64](https://github.com/calmcacil/CalmEUITweaks/issues/64)) ([14284c7](https://github.com/calmcacil/CalmEUITweaks/commit/14284c7be5db8639a5cac2627b32466fda55a360))
+
+
+### CI
+
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the actions group across 1 directory ([#55](https://github.com/calmcacil/CalmEUITweaks/issues/55)) ([f89dc8e](https://github.com/calmcacil/CalmEUITweaks/commit/f89dc8e085710922601ff45d2dbc3ed6c50ffbbf))
+* use one weekly Dependabot PR for Actions ([#63](https://github.com/calmcacil/CalmEUITweaks/issues/63)) ([48431bc](https://github.com/calmcacil/CalmEUITweaks/commit/48431bca0a7d0e2fb3e49871637d41f2206b5189))
+
 ## [1.4.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.3.0...v1.4.0) (2026-12-02)
 
 
