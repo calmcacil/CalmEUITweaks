@@ -345,8 +345,10 @@ preserved, and the target's completed load can activate its skin later.
   maintenance without deleting macros or ownership; marked v1 reloads preserve
   later choices. Settings names accept 1-16 bytes, excluding controls and `|`.
 - The mage provider maintains a character macro named **FoodWater** using
-  supported known rank tiers and localized spell names. Left-click uses
-  food/water; right-click conjures via a cast sequence. Updates defer in combat.
+  localized spell names. On bag changes, left-click selects the highest owned
+  conjured food and water independently, falling back to the highest known
+  rank for each missing type. Right-click conjures via a cast sequence.
+  Updates defer in combat.
   A sole same-name macro is adopted and overwritten; manual edits to an owned
   macro are preserved. Disable, rename and reset do not delete macros.
 - The druid providers maintain character macros named **Rebirth** and **Thorns**
