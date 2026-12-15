@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/calmcacil/CalmEUITweaks/compare/v1.5.0...v1.5.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **macros:** prefer the highest conjured food and water in mage bags ([#66](https://github.com/calmcacil/CalmEUITweaks/issues/66)) ([76c0ef2](https://github.com/calmcacil/CalmEUITweaks/commit/76c0ef2324cefa9c4c854f13de18a4cece8e703d))
+
 ## [1.5.0](https://github.com/calmcacil/CalmEUITweaks/compare/v1.4.0...v1.5.0) (2026-12-12)
 
 
