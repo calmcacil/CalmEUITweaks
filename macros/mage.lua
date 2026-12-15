@@ -17,10 +17,12 @@ local function Build()
         if not waterName then missing[#missing + 1] = water.spell end
         return nil, "Waiting for localized conjure spell data.", missing
     end
+    local bagFood = ns.MacroSpells.HighestOwned(FOOD) or food
+    local bagWater = ns.MacroSpells.HighestOwned(WATER) or water
     return table.concat({
         "#showtooltip",
-        "/use [btn:1] item:" .. food.item,
-        "/use [btn:1] item:" .. water.item,
+        "/use [btn:1] item:" .. bagFood.item,
+        "/use [btn:1] item:" .. bagWater.item,
         "/castsequence [btn:2] reset=10 " .. foodName .. ", " .. waterName,
     }, "\n")
 end
@@ -30,5 +32,6 @@ ns.RegisterMacroProvider("mage", {
     class = "MAGE",
     classLabel = "Mage",
     defaultName = "FoodWater",
+    events = { "BAG_UPDATE_DELAYED" },
     Build = Build,
 })

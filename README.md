@@ -23,7 +23,7 @@ Use `/calmtweaks status` to check dependencies and errors.
 
 | Feature | Default | Purpose |
 | --- | --- | --- |
-| Mage macro | Off | Maintains a character macro using supported known food/water ranks. |
+| Mage macro | Off | Uses the best conjured food and water in your bags and conjures more. |
 | Druid macros | Off | Maintains character macros for Rebirth/Revive and self-cast Thorns. |
 | General macro | Off | Maintains an account-wide food/water macro from the highest conjured items in your bags. |
 | Quest loot sparkles | Off | Enables native quest-object sparkles with normal and raid outlines disabled. |
@@ -221,8 +221,9 @@ Both spells must be learned. The druid **Thorns** macro casts Thorns on yourself
 Both use unranked spell names, so the client casts the highest learned rank.
 Drag the character macro onto an action bar to use it.
 
-**FoodWater** remains conjure-based. Left-click uses food and water;
-right-click alternates the conjure spells. Both conjure spells must be learned.
+**FoodWater** uses the highest supported conjured food and water in your bags
+on left-click. If either runs out, its slot targets the best rank you can conjure.
+Right-click alternates the conjure spells. Both conjure spells must be learned.
 Each right-click advances the sequence, which resets after 10 seconds without
 use. If localized spell data remains unavailable, turn the feature off and on to
 retry loading it. `/calmtweaks macro-name <name>` changes only the mage name.
